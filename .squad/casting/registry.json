@@ -1,46 +1,69 @@
 {
+  "schema": "squad-agent-provenance/v1",
+  "schema_version": 1,
+  "revision": 1,
+  "generated_at": "2026-12-03T21:01:22.088Z",
   "agents": {
     "keaton": {
       "persistent_name": "Keaton",
       "universe": "The Usual Suspects",
       "created_at": "2026-04-26",
       "legacy_named": false,
-      "status": "active"
+      "status": "active",
+      "display_name": "Keaton",
+      "role": "keaton",
+      "updated_at": "2026-04-26"
     },
     "fenster": {
       "persistent_name": "Fenster",
       "universe": "The Usual Suspects",
       "created_at": "2026-04-26",
       "legacy_named": false,
-      "status": "active"
+      "status": "active",
+      "display_name": "Fenster",
+      "role": "fenster",
+      "updated_at": "2026-04-26"
     },
     "hockney": {
       "persistent_name": "Hockney",
       "universe": "The Usual Suspects",
       "created_at": "2026-04-26",
       "legacy_named": false,
-      "status": "active"
+      "status": "active",
+      "display_name": "Hockney",
+      "role": "hockney",
+      "updated_at": "2026-04-26"
     },
     "mcmanus": {
       "persistent_name": "McManus",
       "universe": "The Usual Suspects",
       "created_at": "2026-04-26",
       "legacy_named": false,
-      "status": "active"
+      "status": "active",
+      "display_name": "McManus",
+      "role": "mcmanus",
+      "updated_at": "2026-04-26"
     },
     "verbal": {
       "persistent_name": "Verbal",
       "universe": "The Usual Suspects",
       "created_at": "2026-04-26",
       "legacy_named": false,
-      "status": "active"
+      "status": "active",
+      "display_name": "Verbal",
+      "role": "verbal",
+      "updated_at": "2026-04-26"
     },
     "kobayashi": {
       "persistent_name": "Kobayashi",
       "universe": "The Usual Suspects",
       "created_at": "2026-04-26",
       "legacy_named": false,
-      "status": "active"
+      "status": "active",
+      "display_name": "Kobayashi",
+      "role": "kobayashi",
+      "updated_at": "2026-04-26"
     }
-  }
+  },
+  "transaction_id": "e66e63b3-1a7b-47c8-b18b-e3556705b511"
 }

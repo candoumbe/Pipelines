@@ -70,3 +70,5 @@
 .squad/rai/audit-trail.md merge=union
 # Squad: union merge for append-only team state files
 .squad/fact-checker/audit-trail.md merge=union
+# Squad: merge and line-ending rules for team state files
+.squad/casting/*.json text eol=lf
