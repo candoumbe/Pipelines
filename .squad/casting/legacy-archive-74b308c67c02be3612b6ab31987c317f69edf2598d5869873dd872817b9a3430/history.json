@@ -1,0 +1,23 @@
+{
+  "universe_usage_history": [
+    {
+      "universe": "The Usual Suspects",
+      "assignment_id": "pipelines-initial-cast-2026-04-26",
+      "used_at": "2026-04-26"
+    }
+  ],
+  "assignment_cast_snapshots": {
+    "pipelines-initial-cast-2026-04-26": {
+      "universe": "The Usual Suspects",
+      "agents": {
+        "keaton": "Keaton",
+        "fenster": "Fenster",
+        "hockney": "Hockney",
+        "mcmanus": "McManus",
+        "verbal": "Verbal",
+        "kobayashi": "Kobayashi"
+      },
+      "created_at": "2026-04-26"
+    }
+  }
+}
