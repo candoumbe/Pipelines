@@ -99,8 +99,8 @@ public interface IReportIntegrationTestCoverage : IReportCoverage, IIntegrationT
                                                                                  .Apply(ReportGeneratorSettings));
                                                            if (ReportToCodeCov)
                                                            {
-                                                               Codecov(s => s.Apply(CodeCovSettingsBase)
-                                                                             .Apply(CodecovSettings));
+                                                               Codecov(s => CodecovFileArguments.RepeatFileOptions(
+                                                                   s.Apply(CodeCovSettingsBase).Apply(CodecovSettings)));
                                                            }
                                                        });
 }
