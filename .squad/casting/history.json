@@ -10,12 +10,12 @@
     "pipelines-initial-cast-2026-04-26": {
       "universe": "The Usual Suspects",
       "agents": {
-        "lead": "Keaton",
-        "backend": "Fenster",
-        "tester": "Hockney",
-        "devops-release": "McManus",
-        "docs-dx": "Verbal",
-        "security-compliance": "Kobayashi"
+        "keaton": "Keaton",
+        "fenster": "Fenster",
+        "hockney": "Hockney",
+        "mcmanus": "McManus",
+        "verbal": "Verbal",
+        "kobayashi": "Kobayashi"
       },
       "created_at": "2026-04-26"
     }

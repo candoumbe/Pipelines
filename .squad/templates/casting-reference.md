@@ -95,10 +95,12 @@ Runtime location: `.squad/casting/history.json`
     "assignment-id": {
       "universe": "Universe Name",
       "agents": {
-        "role-id": "CharacterName"
+        "agent-role-id": "CharacterName"
       },
       "created_at": "ISO-8601"
     }
   }
 }
 ```
+
+The snapshot agent keys must match the corresponding keys in `registry.json`.
