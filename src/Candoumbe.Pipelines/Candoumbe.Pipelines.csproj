@@ -15,4 +15,7 @@
     <PackageReference Include="Fallout.Common"/>
     <PackageReference Include="Spectre.Console"/>
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Candoumbe.Pipelines.Tests"/>
+  </ItemGroup>
 </Project>
