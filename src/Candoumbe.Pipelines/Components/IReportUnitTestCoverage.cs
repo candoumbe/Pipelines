@@ -96,8 +96,8 @@ public interface IReportUnitTestCoverage : IReportCoverage, IUnitTest
 
            if (ReportToCodeCov)
            {
-               Codecov(s => s.Apply(CodeCovSettingsBase)
-                             .Apply(CodecovSettings));
+               Codecov(s => CodecovFileArguments.RepeatFileOptions(
+                   s.Apply(CodeCovSettingsBase).Apply(CodecovSettings)));
            }
        });
 }
