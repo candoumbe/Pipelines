@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🧹 Housekeeping
+- Migrated Squad casting state to the version 2.0 schema, preserving a legacy archive and recording transaction checksums.
+- Updated the Squad coordinator, launcher and MCP configuration to version 2.0.
+- Updated the devcontainer .NET SDK to 10.0.401.
+
 ## [3.1.0] / 2026-09-04
 ### 🚀 New features
 - Added the `ICanDeleteContainerPackages` component with a `DeleteContainerImages` target to interactively remove matching GitHub Container Registry image versions. ([#276](https://github.com/candoumbe/pipelines/issues/276))
