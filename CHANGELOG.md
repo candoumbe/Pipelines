@@ -7,7 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 💥 Breaking changes
+- Updated Fallout's project model from `Fallout.Common.ProjectModel.Project` to `Fallout.Solutions.Project` in the benchmark, test and mutation-testing components.
+
+### 🚀 New features
+- Enabled NuGet trusted publishing in the delivery workflow using GitHub Actions OIDC and `NuGet/login`; the workflow requires the `NUGET_USER` secret.
+
 ### 🧹 Housekeeping
+- Updated `Fallout.Common` to 10.4.0 and regenerated the delivery workflow to run via the Fallout local tool.
+- Configured Fallout's build project path and formatter names for direct tool execution.
+- Added GitHub Actions extensions and interactive assisted approvals to the devcontainer.
 - Migrated Squad casting state to the version 2.0 schema, preserving a legacy archive and recording transaction checksums.
 - Updated the Squad coordinator, launcher and MCP configuration to version 2.0.
 - Updated the devcontainer .NET SDK to 10.0.401.
