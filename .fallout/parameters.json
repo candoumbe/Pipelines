@@ -3,5 +3,6 @@
   "Solution": "Candoumbe.Pipelines.sln",
   "NoLogo": true,
   "DeleteLocalOnSuccess": true,
-  "Formatters": ["analyzers", "style"]
+  "Formatters": ["Analyzers", "Style"],
+  "BuildProjectFile": "./build/Candoumbe.Pipelines.Build.csproj"
 }
