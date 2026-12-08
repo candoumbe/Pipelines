@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using Fallout.Common;
 using Fallout.Common.IO;
-using Fallout.Common.ProjectModel;
 using Fallout.Common.Tooling;
 using Fallout.Common.Tools.Coverlet;
 using Fallout.Common.Tools.DotNet;
+using Fallout.Solutions;
 using static Fallout.Common.Tools.DotNet.DotNetTasks;
 using static Serilog.Log;
 
@@ -45,15 +45,15 @@ public interface IUnitTest : ICompile, IHaveTests, IHaveCoverage
                                                                 .CombineWith(UnitTestsProjects,
                                                                              (cs, project) =>
                                                                              {
-                                                                                cs = project.IsMicrosoftTestingPlatformEnabled()
-                                                                                    ? cs.SetProcessAdditionalArguments($"--project {project}")
-                                                                                    : cs.SetProjectFile(project);
+                                                                                 cs = project.IsMicrosoftTestingPlatformEnabled()
+                                                                                     ? cs.SetProcessAdditionalArguments($"--project {project}")
+                                                                                     : cs.SetProjectFile(project);
 
                                                                                  return cs.CombineWith(project.GetTargetFrameworks(),
                                                                                                         (setting, framework) => setting.Apply<DotNetTestSettings, (Project, string)>(ProjectUnitTestSettingsBase, (project, framework))
                                                                                                             .Apply<DotNetTestSettings, (Project, string)>(ProjectUnitTestSettings, (project, framework))
                                                                                                         );
-                                                                            }));
+                                                                             }));
                                              });
 
     internal sealed Configure<DotNetTestSettings> UnitTestSettingsBase => _ => _
@@ -75,7 +75,7 @@ public interface IUnitTest : ICompile, IHaveTests, IHaveCoverage
                                 .WhenNotNull(this.As<IReportCoverage>(),
                                              (coverageSettings, _) => tuple.project.IsMicrosoftTestingPlatformEnabled() switch
                                              {
-                                                 true => coverageSettings .AddProcessAdditionalArguments(
+                                                 true => coverageSettings.AddProcessAdditionalArguments(
                                                  [
                                                      "--",
                                                      "--coverage", // Enable to collect coverage

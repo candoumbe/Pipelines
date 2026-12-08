@@ -1,6 +1,10 @@
 {
   "$schema": "http://json-schema.org/draft-04/schema#",
   "definitions": {
+    "UInt32": {
+      "type": "object",
+      "properties": {}
+    },
     "Host": {
       "type": "string",
       "enum": [
@@ -105,6 +109,13 @@
         "Verbosity": {
           "description": "Logging verbosity during build execution. Default is 'Normal'",
           "$ref": "#/definitions/Verbosity"
+        },
+        "BuildProjectFile": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "Path to the build project (.csproj) relative to the repository root. Defaults to 'build/_build.csproj' when unset. Read by the Fallout global tool's in-tool runner."
         }
       }
     }
@@ -126,11 +137,11 @@
         },
         "Configuration": {
           "type": "string",
-          "description": "Defines the configuration to use when building the application",
           "enum": [
             "Debug",
             "Release"
-          ]
+          ],
+          "description": "Defines the configuration to use when building the application"
         },
         "DeleteLocalOnSuccess": {
           "type": "boolean",
@@ -146,7 +157,6 @@
         },
         "Formatters": {
           "type": "array",
-          "description": "Sets of formatters that the tool must apply",
           "items": {
             "type": "string",
             "enum": [
@@ -154,12 +164,13 @@
               "Style",
               "Whitespace"
             ]
-          }
+          },
+          "description": "Sets of formatters that the tool must apply"
         },
         "GitHubToken": {
           "type": "string",
           "description": "Token used to create a new release in GitHub",
-          "default": "Secrets must be entered via 'nuke :secrets [profile]'"
+          "default": "Secrets must be entered via 'fallout :secrets [profile]'"
         },
         "IgnoreFailedSources": {
           "type": "boolean",
@@ -169,7 +180,7 @@
           "type": "array",
           "description": "Issues that will be closed once the pull request is completed",
           "items": {
-            "type": "integer"
+            "$ref": "#/definitions/UInt32"
           }
         },
         "Major": {
@@ -183,7 +194,12 @@
         "NuGetApiKey": {
           "type": "string",
           "description": "API Key to use for accessing the NuGet repository",
-          "default": "Secrets must be entered via 'nuke :secrets [profile]'"
+          "default": "Secrets must be entered via 'fallout :secrets [profile]'"
+        },
+        "NuGetUser": {
+          "type": "string",
+          "description": "NuGet user name used to sign in to NuGet.org with trusted publishing",
+          "default": "Secrets must be entered via 'fallout :secrets [profile]'"
         },
         "SkipConfirmation": {
           "type": "boolean",

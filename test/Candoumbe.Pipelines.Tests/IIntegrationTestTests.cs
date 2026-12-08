@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using AwesomeAssertions;
 using Candoumbe.Pipelines.Components;
 using Fallout.Common.IO;
-using Fallout.Common.ProjectModel;
+using Fallout.Solutions;
 using Xunit;
 
 namespace Candoumbe.Pipelines.Tests;

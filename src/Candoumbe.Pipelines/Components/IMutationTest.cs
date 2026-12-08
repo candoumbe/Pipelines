@@ -5,8 +5,8 @@ using Candoumbe.Pipelines.Components.Workflows;
 using Candoumbe.Pipelines.Tools;
 using Fallout.Common;
 using Fallout.Common.IO;
-using Fallout.Common.ProjectModel;
 using Fallout.Common.Tooling;
+using Fallout.Solutions;
 using static Candoumbe.Pipelines.Tools.StrykerTasks;
 using static Serilog.Log;
 
@@ -116,7 +116,7 @@ public interface IMutationTest : IHaveTests
                 {
                     case IGitFlow { GitRepository: { } gitflowRepository } gitFlow:
                         {
-                            strykerArgs = strykerArgs.SetProjectInfoVersion( gitflowRepository.Branch ?? gitflowRepository.Commit);
+                            strykerArgs = strykerArgs.SetProjectInfoVersion(gitflowRepository.Branch ?? gitflowRepository.Commit);
 
                             switch (gitflowRepository.Branch)
                             {
@@ -157,7 +157,7 @@ public interface IMutationTest : IHaveTests
 
                     case IGitHubFlow { GitRepository: { } githubFlowRepository }:
                         {
-                            strykerArgs = strykerArgs.SetProjectInfoVersion( githubFlowRepository.Branch ?? githubFlowRepository.Commit );
+                            strykerArgs = strykerArgs.SetProjectInfoVersion(githubFlowRepository.Branch ?? githubFlowRepository.Commit);
                             if (githubFlowRepository.Branch is { Length: > 0 } branchName && !string.Equals(branchName, IHaveMainBranch.MainBranchName, StringComparison.InvariantCultureIgnoreCase))
                             {
                                 strykerArgs = strykerArgs.SetWithBaseline(IHaveMainBranch.MainBranchName);
@@ -167,18 +167,18 @@ public interface IMutationTest : IHaveTests
                         }
 
                     default:
-                    {
-                        if (!sourceProject.IsSourceLinkEnabled())
                         {
-                            strykerArgs = this switch
+                            if (!sourceProject.IsSourceLinkEnabled())
                             {
-                                IHaveGitVersion gitVersion => strykerArgs.SetProjectInfoVersion(gitVersion.MajorMinorPatchVersion),
-                                IHaveGitRepository gitRepository => strykerArgs.SetProjectInfoVersion(gitRepository.GitRepository?.Branch ?? gitRepository.GitRepository?.Commit),
-                                _ => strykerArgs
-                            };
+                                strykerArgs = this switch
+                                {
+                                    IHaveGitVersion gitVersion => strykerArgs.SetProjectInfoVersion(gitVersion.MajorMinorPatchVersion),
+                                    IHaveGitRepository gitRepository => strykerArgs.SetProjectInfoVersion(gitRepository.GitRepository?.Branch ?? gitRepository.GitRepository?.Commit),
+                                    _ => strykerArgs
+                                };
+                            }
+                            break;
                         }
-                        break;
-                    }
                 }
 
                 strykerArgs = strykerArgs.SetProcessWorkingDirectory(sourceProject.Path.Parent);
@@ -188,9 +188,9 @@ public interface IMutationTest : IHaveTests
 
     internal Configure<StrykerSettings> StrykerArgumentsSettingsBase => options
         => options.When(_ => IsLocalBuild, (settings) => settings.SetOpenReport(StrykerOpenReport.Html)
-                                                                    .SetReporters([..settings.Reporters ?? [], StrykerReporter.Progress, StrykerReporter.Html]))
+                                                                    .SetReporters([.. settings.Reporters ?? [], StrykerReporter.Progress, StrykerReporter.Html]))
             .When(_ => StrykerDashboardApiKey is not null, settings => settings.SetDashboardApiKey(StrykerDashboardApiKey)
-                .SetReporters([..settings.Reporters ?? [], StrykerReporter.Dashboard]));
+                .SetReporters([.. settings.Reporters ?? [], StrykerReporter.Dashboard]));
 
     /// <summary>
     /// Configures arguments that will be used by when running Stryker tool

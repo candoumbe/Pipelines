@@ -32,12 +32,12 @@ internal class PackBuild : FalloutBuild, IPack
 
 internal class UnitTestBuild : FalloutBuild, IUnitTest
 {
-    public System.Collections.Generic.IEnumerable<Fallout.Common.ProjectModel.Project> UnitTestsProjects => [];
+    public System.Collections.Generic.IEnumerable<Fallout.Solutions.Project> UnitTestsProjects => [];
 }
 
 internal class IntegrationTestBuild : FalloutBuild, IIntegrationTest
 {
-    public System.Collections.Generic.IEnumerable<Fallout.Common.ProjectModel.Project> IntegrationTestsProjects => [];
+    public System.Collections.Generic.IEnumerable<Fallout.Solutions.Project> IntegrationTestsProjects => [];
 }
 
 internal class MutationTestBuild : FalloutBuild, IMutationTest
@@ -47,17 +47,17 @@ internal class MutationTestBuild : FalloutBuild, IMutationTest
 
 internal class BenchmarkBuild : FalloutBuild, IBenchmark
 {
-    public System.Collections.Generic.IEnumerable<Fallout.Common.ProjectModel.Project> BenchmarkProjects => [];
+    public System.Collections.Generic.IEnumerable<Fallout.Solutions.Project> BenchmarkProjects => [];
 }
 
 internal class ReportUnitTestCoverageBuild : FalloutBuild, IReportUnitTestCoverage
 {
     public bool ReportToCodeCov => false;
-    public System.Collections.Generic.IEnumerable<Fallout.Common.ProjectModel.Project> UnitTestsProjects => [];
+    public System.Collections.Generic.IEnumerable<Fallout.Solutions.Project> UnitTestsProjects => [];
 }
 
 internal class ReportIntegrationTestCoverageBuild : FalloutBuild, IReportIntegrationTestCoverage
 {
     public bool ReportToCodeCov => false;
-    public System.Collections.Generic.IEnumerable<Fallout.Common.ProjectModel.Project> IntegrationTestsProjects => [];
+    public System.Collections.Generic.IEnumerable<Fallout.Solutions.Project> IntegrationTestsProjects => [];
 }

@@ -8,10 +8,12 @@ using Candoumbe.Pipelines.Components.NuGet;
 using Candoumbe.Pipelines.Components.Workflows;
 using Fallout.Common;
 using Fallout.Common.CI.GitHubActions;
+using Fallout.Common.CI.GitHubActions.Configuration;
 using Fallout.Common.IO;
 using Fallout.Common.ProjectModel;
 using Fallout.Common.Tools.DotNet;
 using Fallout.Common.Tools.GitHub;
+using Project = Fallout.Solutions.Project;
 
 [GitHubActions("integration",
     GitHubActionsImage.UbuntuLatest,
@@ -41,9 +43,10 @@ using Fallout.Common.Tools.GitHub;
     InvokedTargets = [nameof(ICompile.Compile), nameof(IPack.Pack), nameof(IPushNugetPackages.Publish)],
     CacheKeyFiles = ["global.json", "src/**/*.csproj"],
     EnableGitHubToken = true,
+    WritePermissions = [GitHubActionsPermissions.Contents, GitHubActionsPermissions.Packages, GitHubActionsPermissions.IdToken],
     ImportSecrets =
     [
-        nameof(IPushNugetPackages.NuGetApiKey)
+        nameof(NuGetUser)
     ],
     PublishArtifacts = true,
     OnPullRequestExcludePaths =
@@ -66,7 +69,8 @@ public class Pipeline : EnhancedBuild,
     ICreateGithubRelease,
     IUnitTest,
     IDoChoreWorkflow,
-    IGitFlowWithPullRequest
+    IGitFlowWithPullRequest,
+    IConfigureGitHubActions
 {
     ///<inheritdoc/>
     IEnumerable<AbsolutePath> IClean.DirectoriesToDelete => this.Get<IHaveSourceDirectory>().SourceDirectory.GlobDirectories("**/*/bin", "**/*/obj");
@@ -96,6 +100,13 @@ public class Pipeline : EnhancedBuild,
     ///   - Microsoft VSCode           https://nuke.build/vscode
     public static int Main() => Execute<Pipeline>(x => ((ICompile)x).Compile);
 
+    /// <summary>
+    /// NuGet user name used by the NuGet login action (trusted publishing).
+    /// </summary>
+    [Parameter("NuGet user name used to sign in to NuGet.org with trusted publishing.")]
+    [Secret]
+    public readonly string NuGetUser;
+
     ///<inheritdoc/>
     IEnumerable<AbsolutePath> IPack.PackableProjects => this.Get<IHaveSourceDirectory>().SourceDirectory.GlobFiles("**/*.csproj");
 
@@ -115,6 +126,36 @@ public class Pipeline : EnhancedBuild,
             source: new Uri($"https://nuget.pkg.github.com/{this.Get<IHaveGitHubRepository>().GitRepository.GetGitHubOwner()}/index.json"),
             canBeUsed: () => this is ICreateGithubRelease { GitHubToken: not null })
     ];
+
+    /// <inheritdoc/>
+    void IConfigureGitHubActions.ConfigureSteps(GitHubActionsStepPipeline pipeline)
+    {
+        if (pipeline.WorkflowName != "delivery")
+        {
+            return;
+        }
+
+        const string publishCondition = "github.event_name == 'push' && github.ref == 'refs/heads/main'";
+
+        pipeline.Insert(GitHubActionsStepPosition.PreRun, new GitHubActionsCustomStep
+        {
+            Name = "NuGet login (trusted publishing)",
+            Id = "nuget-login",
+            Uses = "NuGet/login@v1",
+            If = publishCondition,
+            With = new Dictionary<string, string> { ["user"] = "${{ secrets.NUGET_USER }}" }
+        });
+
+        // Exported through GITHUB_ENV: a step-level env would take precedence over the value.
+        pipeline.Insert(GitHubActionsStepPosition.PreRun, new GitHubActionsCustomStep
+        {
+            Name = "Export NuGet API key",
+            If = publishCondition,
+            Env = new Dictionary<string, string> { ["NUGET_API_KEY"] = "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" },
+            Shell = "bash",
+            Run = ["echo \"NuGetApiKey=$NUGET_API_KEY\" >> \"$GITHUB_ENV\""]
+        });
+    }
 
     ///<inheritdoc/>
     bool IDotnetFormat.VerifyNoChanges => IsLocalBuild;

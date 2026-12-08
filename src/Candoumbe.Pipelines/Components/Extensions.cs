@@ -1,6 +1,6 @@
 using System;
 using Fallout.Common;
-using Fallout.Common.ProjectModel;
+using Fallout.Solutions;
 
 namespace Candoumbe.Pipelines.Components;
 
