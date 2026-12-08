@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🚀 New features
 - Enabled NuGet trusted publishing in the delivery workflow using GitHub Actions OIDC and `NuGet/login`; the workflow requires the `NUGET_USER` secret.
 
+### 🚨 Fixes
+- Fixed `DeleteContainerImages` progress reporting so it updates while image versions are deleted and waits for the full batch to complete ([#290](https://github.com/candoumbe/pipelines/issues/290)).
+
 ### 🧹 Housekeeping
 - Updated `Fallout.Common` to 10.4.0 and regenerated the delivery workflow to run via the Fallout local tool.
 - Configured Fallout's build project path and formatter names for direct tool execution.

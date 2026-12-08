@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
+using System.Threading.Tasks;
 using Fallout.Common;
 using Fallout.Common.Tools.GitHub;
 using Spectre.Console;
@@ -144,21 +144,44 @@ public interface ICanDeleteContainerPackages : IFalloutBuild, IHaveGitHubReposit
                             registry.Name,
                             registry.Uri);
 
-                await AnsiConsole.Progress()
-                    .Start(async ctx =>
-                    {
-                        ProgressTask task = ctx.AddTask("Deleting versions...", maxValue: versionsToDelete.Count);
-                        foreach (int versionToDelete in versionsToDelete)
-                        {
-                            task.Description = $"Deleting version {versionToDelete} for image {imageToDelete} from {registry.Name} ({registry.Uri})";
-                            await client.Packages.PackageVersions.DeleteForUser(owner, Octokit.PackageType.Container, imageToDelete, versionToDelete);
-                            task.Increment(1);
-                            Thread.Sleep(100); // Small delay to avoid hitting API rate limits
-                        }
-                    });
+                await ContainerPackageProgress.DeleteVersionsWithProgressAsync(
+                    versionsToDelete,
+                    versionToDelete => client.Packages.PackageVersions.DeleteForUser(owner, Octokit.PackageType.Container, imageToDelete, versionToDelete),
+                    imageToDelete,
+                    registry.Name,
+                    registry.Uri);
 
             }
 
         });
 
+}
+
+internal static class ContainerPackageProgress
+{
+    public static async Task DeleteVersionsWithProgressAsync(
+        IReadOnlyList<int> versionsToDelete,
+        Func<int, Task> deleteVersion,
+        string imageName,
+        string registryName,
+        string registryUri)
+    {
+        if (versionsToDelete.Count == 0)
+        {
+            return;
+        }
+
+        await AnsiConsole.Progress()
+            .StartAsync(async ctx =>
+            {
+                ProgressTask task = ctx.AddTask("Deleting versions...", maxValue: versionsToDelete.Count);
+                foreach (int versionToDelete in versionsToDelete)
+                {
+                    task.Description = $"Deleting version {versionToDelete} for image {imageName} from {registryName} ({registryUri})";
+                    await deleteVersion(versionToDelete);
+                    task.Increment(1);
+                    await Task.Delay(100);
+                }
+            });
+    }
 }
