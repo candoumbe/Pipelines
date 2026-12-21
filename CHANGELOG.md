@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 💥 Breaking changes
 - Updated Fallout's project model from `Fallout.Common.ProjectModel.Project` to `Fallout.Solutions.Project` in the benchmark, test and mutation-testing components.
 
+### 🚨 Fixes
+- Fixed `IReportUnitTestCoverage` and `IReportIntegrationTestCoverage` to upload all configured coverage reports to Codecov.
+
 ### 🚀 New features
 - Enabled NuGet trusted publishing in the delivery workflow using GitHub Actions OIDC and `NuGet/login`; the workflow requires the `NUGET_USER` secret.
 
