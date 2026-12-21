@@ -1,50 +1,52 @@
 # Security review: package publishing
 
 Review date: 2026-12-21. Scope: the delivery and integration workflows, the
-NuGet publishing target, and the repository rules visible through GitHub.
+NuGet publishing target, and repository settings visible through GitHub.
 No exploit or package publication was attempted.
 
 | # | Severity | File | Lines | Vulnerability | Confidence |
 |---|----------|------|-------|---------------|------------|
-| 1 | HIGH | `.github/workflows/delivery.yml` | 23, 30-33, 66-72 | Internal pull requests run build code with elevated workflow permissions. A contributor with repository write access can also change the workflow on a branch; its `if` condition is not an independent authorization boundary. If the NuGet trusted-publisher policy does not require a protected environment, this can permit unauthorized NuGet publishing. | 8/10 |
+| 1 | HIGH | `.github/workflows/delivery.yml` | 25-34 | `main` is unprotected and the publishing environment requires no approval. A repository writer can change the workflow and potentially publish if the NuGet policy accepts the resulting identity. | 8/10 |
+| 2 | HIGH | `.github/workflows/integration.yml` | 19-23, 49-53 | Internal branch and pull-request workflows receive the legacy `NUGET_API_KEY` if that repository secret exists. Its existence and scope could not be verified. | 8/10 |
+| 3 | HIGH | `.github/workflows/delivery.yml` | 20-24 | The release ruleset restricts creation, deletion and non-fast-forward updates, but does not restrict ordinary updates to existing release branches. | 9/10 |
 
-Pull requests from forks normally receive a read-only token and no repository
-secrets; the finding specifically concerns actors able to push to the
-repository. The NuGet policy and its package scopes could not be verified, so
-the NuGet publishing impact is conditional.
+These scenarios require repository write access or other relevant privileges;
+pull requests from forks normally do not receive repository secrets.
 
-## Additional observations
+## Verified configuration and limitations
 
-- The integration workflow passes `NUGET_API_KEY` to a target that permits
-  publishing from release and hotfix branches. If that long-lived secret still
-  exists and is authorized to publish, it provides another publishing path.
-  Access to the repository secret inventory was denied, so its existence and
-  scope were not verified.
-- The active release ruleset targets `refs/heads/release/**/*` and restricts
-  creation, deletion and non-fast-forward updates. It does not restrict
-  ordinary updates to an existing release branch. Its bypass list is empty;
-  check whether the intended maintainer can create release branches.
-- No effective rules were returned for `main`. The only configured GitHub
-  environment visible during the review was `copilot`; no protected
-  publishing environment was found.
+- The GitHub environment `nuget-publish` exists and has deployment branch
+  policies for `main`, `release/**/*` and `hotfix/**/*`. It has no required
+  reviewers and allows administrator bypass.
+- `main` has no effective branch protection. The ruleset named "Protect
+  develop branch" targets the default branch, which is `develop`.
+- GitHub confirms that the release ruleset applies to `release/3.2.0`. Its
+  `creation`, `deletion` and `non_fast_forward` rules do not restrict ordinary
+  updates. The environment's `release/**/*` pattern should match that branch
+  using Ruby `File.fnmatch` semantics, but an effective deployment decision
+  for that branch was not verified.
+- The GitHub API denied access to the repository and environment secret
+  inventories. The presence of `NUGET_USER` and `NUGET_API_KEY` is unknown.
+- NuGet.org trusted-publisher policies and package scopes could not be
+  inspected. In particular, whether NuGet requires `nuget-publish` and whether
+  an older policy without an environment restriction still exists are unknown.
+  A branch workflow can request an OIDC token after removing its environment
+  reference; whether NuGet exchanges it depends on those policies.
 
 ## Recommendations
 
-1. Split pull-request validation from publishing. Give validation jobs
-   read-only permissions, and grant publishing permissions only to the
-   publishing job.
-2. Create and configure a protected GitHub environment before using it:
-   restrict deployment branches, require a trusted reviewer where available,
-   and limit administrative bypass. Configure the NuGet trusted-publisher
-   policy to require that exact environment and remove any overlapping policy
-   that does not require it. An environment named only in a workflow is not a
-   security boundary if it is unprotected or NuGet does not require it.
-3. Restrict both creation and updates of release branches to authorized
-   maintainers, and protect `main`. Verify the patterns cover every permitted
-   branch name, and protect workflow and build changes with appropriate review.
-4. Audit existing NuGet API keys and secrets; revoke the legacy key if no
-   longer needed, or reduce its scope and isolate its use. Limit trusted
-   publishing policy scopes to the required packages.
+1. Protect `main` and restrict both creation and ordinary updates of release
+   branches to authorized maintainers. Require review of workflow, build and
+   package-source changes, and limit bypass permissions.
+2. Require approval from trusted reviewers for `nuget-publish` and disable
+   administrative bypass where appropriate. Verify that deployment branch
+   patterns cover only the intended branches.
+3. Configure the NuGet.org policy for `delivery.yml` to require
+   `nuget-publish` and restrict its package scopes. Remove overlapping policies
+   that do not require the environment.
+4. Audit the legacy NuGet API key and its consumers. Migrate publishing away
+   from the key and revoke it when no longer needed, without disrupting
+   intended hotfix publishing.
 5. Pin third-party actions to reviewed immutable commit SHAs and minimize
    `GITHUB_TOKEN` permissions.
 
