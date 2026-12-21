@@ -38,24 +38,14 @@ using Project = Fallout.Solutions.Project;
 [GitHubActions("delivery",
     GitHubActionsImage.UbuntuLatest,
     AutoGenerate = false,
-    OnPushBranches = [IHaveMainBranch.MainBranchName],
+    OnPushBranches = [IHaveMainBranch.MainBranchName, "release/*"],
+    EnvironmentName = "nuget-publish",
     FetchDepth = 0,
     InvokedTargets = [nameof(ICompile.Compile), nameof(IPack.Pack), nameof(IPushNugetPackages.Publish)],
     CacheKeyFiles = ["global.json", "src/**/*.csproj"],
     EnableGitHubToken = true,
     WritePermissions = [GitHubActionsPermissions.Contents, GitHubActionsPermissions.Packages, GitHubActionsPermissions.IdToken],
-    ImportSecrets =
-    [
-        nameof(NuGetUser)
-    ],
-    PublishArtifacts = true,
-    OnPullRequestExcludePaths =
-        [
-            "docs/*",
-            "README.md",
-            "CHANGELOG.md",
-            "LICENSE"
-        ])]
+    PublishArtifacts = true)]
 [DotNetVerbosityMapping]
 public class Pipeline : EnhancedBuild,
     IHaveSourceDirectory,
@@ -100,13 +90,6 @@ public class Pipeline : EnhancedBuild,
     ///   - Microsoft VSCode           https://nuke.build/vscode
     public static int Main() => Execute<Pipeline>(x => ((ICompile)x).Compile);
 
-    /// <summary>
-    /// NuGet user name used by the NuGet login action (trusted publishing).
-    /// </summary>
-    [Parameter("NuGet user name used to sign in to NuGet.org with trusted publishing.")]
-    [Secret]
-    public readonly string NuGetUser;
-
     ///<inheritdoc/>
     IEnumerable<AbsolutePath> IPack.PackableProjects => this.Get<IHaveSourceDirectory>().SourceDirectory.GlobFiles("**/*.csproj");
 
@@ -135,7 +118,7 @@ public class Pipeline : EnhancedBuild,
             return;
         }
 
-        const string publishCondition = "github.event_name == 'push' && github.ref == 'refs/heads/main'";
+        const string publishCondition = "github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))";
 
         pipeline.Insert(GitHubActionsStepPosition.PreRun, new GitHubActionsCustomStep
         {
