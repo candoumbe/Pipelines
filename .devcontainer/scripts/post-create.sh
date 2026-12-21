@@ -38,11 +38,6 @@ log_success "Package manager updated."
 log_info "Node JS version: $(node -v)"
 log_info "npm version: $(npm -v)"
 
-# Install xdg-utils for opening links in the default browser
-log_info "Installing xdg-utils..."
-sudo apt-get install -y xdg-utils > /dev/null 2>&1
-log_success "xdg-utils installed successfully."
-
 # Install squad CLI globally
 log_info "Installing squad CLI globally..."
 npm install -g @bradygaster/squad-cli > /dev/null 2>&1
