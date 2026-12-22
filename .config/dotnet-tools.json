@@ -2,7 +2,7 @@
   "version": 1,
   "isRoot": true,
   "tools": {
-    "gitversion.tool": {
+    "GitVersion.Tool": {
       "version": "7.0.2",
       "commands": [
         "dotnet-gitversion"
@@ -16,7 +16,7 @@
       ],
       "rollForward": false
     },
-    "fallout.globaltool": {
+    "Fallout.GlobalTool": {
       "version": "10.5.1",
       "commands": [
         "fallout"
