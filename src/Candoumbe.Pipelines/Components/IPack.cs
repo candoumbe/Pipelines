@@ -68,7 +68,7 @@ public interface IPack : IHaveArtifacts, IHaveConfiguration
                      (gitVersionSettings, versioning) => gitVersionSettings.SetAssemblyVersion(versioning.GitVersion.AssemblySemVer)
                                         .SetFileVersion(versioning.GitVersion.AssemblySemFileVer)
                                         .SetInformationalVersion(versioning.GitVersion.InformationalVersion)
-                                        .SetVersion(versioning.GitVersion.SemVer)
+                                        .SetVersion(versioning.PackageVersion)
                                     )
         .WhenNotNull(this.As<IHaveChangeLog>(), (changelogSettings, changelog) => changelogSettings.SetPackageReleaseNotes(changelog.ReleaseNotes))
         .WhenNotNull(this.As<IHaveGitRepository>(), (repositorySettings, repository) => repositorySettings.SetRepositoryType("git")

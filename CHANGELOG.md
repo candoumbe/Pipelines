@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🚨 Fixes
+- Use the built NuGet version for GitHub release tags and fall back to Unreleased notes when the matching changelog section is absent.
+
 ## [3.2.0] / 2026-12-23
 ### 💥 Breaking changes
 - Updated Fallout's project model from `Fallout.Common.ProjectModel.Project` to `Fallout.Solutions.Project` in the benchmark, test and mutation-testing components.
