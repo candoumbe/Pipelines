@@ -28,6 +28,11 @@ public interface IHaveGitVersion : IFalloutBuild, IRequireNuGetPackage
     bool Major => TryGetValue<bool?>(() => Major) ?? false;
 
     /// <summary>
+    /// Version used for the compile and pack MSBuild Version property and the GitHub release tag.
+    /// </summary>
+    string PackageVersion => GitVersion.NuGetVersion;
+
+    /// <summary>
     /// Major.Minor.Patch Version number
     /// </summary>
     string MajorMinorPatchVersion => Major ? $"{GitVersion.Major + 1}.0.0" : GitVersion.MajorMinorPatch;
