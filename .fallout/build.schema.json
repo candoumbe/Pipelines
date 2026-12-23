@@ -196,11 +196,6 @@
           "description": "API Key to use for accessing the NuGet repository",
           "default": "Secrets must be entered via 'fallout :secrets [profile]'"
         },
-        "NuGetUser": {
-          "type": "string",
-          "description": "NuGet user name used to sign in to NuGet.org with trusted publishing",
-          "default": "Secrets must be entered via 'fallout :secrets [profile]'"
-        },
         "SkipConfirmation": {
           "type": "boolean",
           "description": "Set to true to not ask any confirmation to the end user (default: false)"

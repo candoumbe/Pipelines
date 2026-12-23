@@ -7,11 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] / 2026-12-23
 ### 💥 Breaking changes
 - Updated Fallout's project model from `Fallout.Common.ProjectModel.Project` to `Fallout.Solutions.Project` in the benchmark, test and mutation-testing components.
 
+### 🚨 Fixes
+- Fixed `IReportUnitTestCoverage` and `IReportIntegrationTestCoverage` to upload all configured coverage reports to Codecov.
+
 ### 🚀 New features
-- Enabled NuGet trusted publishing in the delivery workflow using GitHub Actions OIDC and `NuGet/login`; the workflow requires the `NUGET_USER` secret.
+- Extended NuGet trusted publishing in the delivery workflow to `main` and `release/*`, using the `nuget-publish` environment and GitHub Actions OIDC. Configure the environment and NuGet.org policy before deployment; see the trusted-publishing prerequisites in `CONTRIBUTING.md`. The integration workflow retains its historical long-lived `NUGET_API_KEY` publishing path; verify its consumers before migrating or revoking that secret.
 
 ### 🧹 Housekeeping
 - Updated `Fallout.Common` to 10.4.0 and regenerated the delivery workflow to run via the Fallout local tool.
@@ -373,7 +377,8 @@ So now `{MutationTestDirectory}/[{framework}]` is now changed to `{MutationTestD
 ## [0.1.0] / 2022-10-23
 - Initial release
 
-[Unreleased]: https://github.com/candoumbe/Pipelines/compare/3.1.0...HEAD
+[Unreleased]: https://github.com/candoumbe/Pipelines/compare/3.2.0...HEAD
+[3.2.0]: https://github.com/candoumbe/Pipelines/compare/3.1.0...3.2.0
 [3.1.0]: https://github.com/candoumbe/Pipelines/compare/3.0.1...3.1.0
 [3.0.1]: https://github.com/candoumbe/Pipelines/compare/3.0.0...3.0.1
 [3.0.0]: https://github.com/candoumbe/Pipelines/compare/2.0.1...3.0.0

@@ -502,6 +502,19 @@ This project uses **Central Package Management**. All package versions are defin
 - **Do NOT edit workflow YAML files manually.** They will be overwritten.
 - To change CI behavior, modify `Pipeline.cs` and regenerate.
 
+### NuGet trusted publishing
+
+The generated `delivery` workflow is push-only and requests a short-lived NuGet API key through `NuGet/login@v1` for push events on `main` and `release/*` (a release branch with one path segment, such as `release/3.2.0`). Pull-request validation remains in `integration`. The `if` expression is a workflow convenience, **not an authorization boundary**: anyone who can alter the workflow on a branch could remove or change that expression. A push filter also cannot prove who created a branch or who is allowed to update it.
+
+Do not enable this workflow for publishing until repository and NuGet.org protections are configured out of band:
+
+1. Pre-create the GitHub Actions environment named `nuget-publish`. GitHub automatically creates a missing environment when a workflow references it, with no protections by default. Configure deployment branch rules to allow only `main` and `release/*`, and require approval from trusted reviewers. GitHub environment wildcards do not match `/`: `release/*` covers one path segment only. If nested release refs are to be supported, explicitly add matching depth-specific deployment rules and workflow push filters (for example `release/*/*` for one additional segment), and update this documented scope; the `startsWith` expression alone is broader and must not be treated as protection. Store `NUGET_USER` as an environment secret, not a repository secret. Do not rely on the workflow to create or protect this environment.
+2. Configure the NuGet.org trusted-publisher policy for this repository and workflow file `delivery.yml`, and require the `nuget-publish` environment. Remove the older policy for `delivery.yml` that has no environment restriction; otherwise that policy may still accept a workflow run from an unintended branch.
+3. Identify the exact maintainer team or users authorized to create and update release branches; the workflow cannot infer that identity from `github.actor`. Protect creation **and updates** of `release/**` accordingly, and protect `main` as well. Require review of workflow/build and package-source changes, including `.github/workflows/**` and `build/**`, and make sure bypass permissions are intentional. Verify that authorized maintainers can create and update release branches. Rules on creation, deletion, or non-fast-forward updates alone do not control ordinary updates to an existing branch.
+4. The integration workflow retains its existing `NUGET_API_KEY` import and NuGet.org publish path for non-main pushes and pull requests. This legacy key can therefore be available to branch/PR workflow code when the repository secret is available (GitHub withholds secrets from fork PRs); it is separate from the new trusted-publishing path and is not protected by the `delivery` condition or environment. Verify all consumers and the intended hotfix/branch publishing behavior before migrating or revoking the long-lived key out of band. This source change does not alter remote secrets or NuGet.org settings.
+
+Verify that these protections remain in effect before deployment. An expression or generated workflow alone cannot make publishing safe against a malicious workflow change.
+
 ---
 
 ## Build Commands
