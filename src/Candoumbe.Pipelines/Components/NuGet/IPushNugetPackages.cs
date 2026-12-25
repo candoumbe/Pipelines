@@ -58,9 +58,9 @@ public interface IPushNugetPackages : IPack
         .Requires(() => Configuration.Equals(Configuration.Release))
         .Executes(() =>
         {
-            int numberOfPackages = PublishPackageFiles.TryGetNonEnumeratedCount(out numberOfPackages)
-                ? numberOfPackages
-                : PublishPackageFiles.Count();
+            AbsolutePath[] packageFiles = PublishPackageFiles.ToArray();
+            this.As<IValidateNugetRelease>()?.ValidateNugetRelease(packageFiles);
+            int numberOfPackages = packageFiles.Length;
             DotNetNuGetPushSettings pushSettings = new();
             pushSettings.Apply(PublishSettingsBase)
                         .Apply(PublishSettings);
@@ -81,9 +81,9 @@ public interface IPushNugetPackages : IPack
 
                 DotNetNuGetPush(s => s.Apply(PublishSettingsBase)
                                                                      .Apply(PublishSettings)
-                                                                     .CombineWith(PublishPackageFiles,
+                                                                     .Apply(PackagePublishSettings)
+                                                                     .CombineWith(packageFiles,
                                                                                   (_, file) => _.SetTargetPath(file))
-                                                                                                .Apply(PackagePublishSettings)
                                                                                                 .CombineWith(PublishConfigurations.Where(config => config.CanBeUsed()),
                                                                                                              (setting, config) => setting.SetApiKey(config.Key)
                                                                                                                                                      .SetSource(config.Source)),
@@ -98,9 +98,10 @@ public interface IPushNugetPackages : IPack
                                       .When(_  => publishConfiguration.CanBeUsed(),
                                             _ => _.SetApiKey(publishConfiguration.Key)
                                                   .SetSource(publishConfiguration.Source))
-                                      .CombineWith(PublishPackageFiles,
+                                      .Apply(PackagePublishSettings)
+                                      .CombineWith(packageFiles,
                                                    (_, file) => _.SetTargetPath(file))
-                                                                 .Apply(PackagePublishSettings),
+                                      ,
                                 degreeOfParallelism: PushDegreeOfParallelism,
                                 completeOnFailure: PushCompleteOnFailure);
             }

@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <PackageReference Include="Fallout.Common"/>
+    <PackageReference Include="NuGet.Packaging"/>
     <PackageReference Include="Spectre.Console"/>
   </ItemGroup>
 </Project>
