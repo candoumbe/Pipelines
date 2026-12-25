@@ -10,7 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🚨 Fixes
 - Use the built NuGet version for GitHub release tags and fall back to Unreleased notes when the matching changelog section is absent.
 
+## [3.2.1] / 2026-12-23
+### 🧹 Housekeeping
+- The changes listed under 3.2.0 were published on NuGet as 3.2.1 due to a release versioning error. The package was built from commit `56fc0cdf37c3382dd0ed8aaddaaae4349fe5475b`.
+- Compared with the 3.2.0 tag, the published commit also includes build dependency, .NET SDK, and development environment updates.
+
 ## [3.2.0] / 2026-12-23
+The Candoumbe.Pipelines package was not published to NuGet as 3.2.0. See 3.2.1 for the published package.
+
 ### 💥 Breaking changes
 - Updated Fallout's project model from `Fallout.Common.ProjectModel.Project` to `Fallout.Solutions.Project` in the benchmark, test and mutation-testing components.
 
