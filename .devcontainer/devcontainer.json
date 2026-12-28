@@ -41,7 +41,7 @@
         "github.vscode-github-actions"
       ],
       "settings": {
-        "dotnet.defaultSolution": "Candoumbe.Pipelines.sln",
+        "dotnet.defaultSolution": "Candoumbe.Pipelines.slnx",
         "dev.containers.dockerPath": "podman",
         "chat.tools.compressOutput.enabled": true,
         "chat.tools.riskAssessment.enabled":true,

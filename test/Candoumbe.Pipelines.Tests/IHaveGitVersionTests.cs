@@ -34,6 +34,6 @@ public class IHaveGitVersionTests
         public GitVersion GitVersion => JsonSerializer.Deserialize<GitVersion>(
             """{"Major":3,"Minor":2,"Patch":1,"NuGetVersion":"3.2.1-rc.1","MajorMinorPatch":"3.2.1"}""");
         public bool Major => true;
-        public Solution Solution => new(new SolutionModel(), RootDirectory / "Candoumbe.Pipelines.sln");
+        public Solution Solution => new(new SolutionModel(), RootDirectory / "Candoumbe.Pipelines.slnx");
     }
 }
