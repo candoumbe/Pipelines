@@ -8,11 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### 🚨 Fixes
+- Fixed injection of `IDotnetFormat.Formatters` when formatter names are configured as JSON strings.
 - Use the built NuGet version for GitHub release tags and fall back to Unreleased notes when the matching changelog section is absent.
 - Updated transitive `YamlDotNet` to 18.1.2 to address GHSA-r5w3-c3gf-w53h.
 - Aligned the MSBuild packages to 18.9.6, the latest release compatible with the project's .NET 10 target.
 - Switched `Microsoft.TeamFoundationServer.Client` to the stable 20.256.2 release and updated its transitive `Microsoft.Data.SqlClient` and `Microsoft.Extensions.ObjectPool` dependencies to remove deprecated packages and avoid a prerelease dependency in stable packages.
 - Migrated the test project from the deprecated xUnit v2 packages to xUnit v3 4.0.4.
+
+### 🧹 Housekeeping
+- Applied .NET formatting rules across the solution.
 
 ## [3.2.1] / 2026-12-23
 ### 🧹 Housekeeping
