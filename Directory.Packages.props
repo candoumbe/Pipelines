@@ -15,7 +15,7 @@
     <PackageVersion Include="Microsoft.Extensions.ObjectPool" Version="10.0.16"/>
     <PackageVersion Include="NuGet.Frameworks" Version="8.0.1"/>
     <PackageVersion Include="Roslynator.Analyzers" Version="5.1.1" />
-    <PackageVersion Include="Spectre.Console" Version="0.57.2" />
+    <PackageVersion Include="Spectre.Console" Version="0.58.0" />
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="11.0.1"/>
     <PackageVersion Include="System.Configuration.ConfigurationManager" Version="11.0.1"/>
     <PackageVersion Include="YamlDotNet" Version="18.1.2"/>
