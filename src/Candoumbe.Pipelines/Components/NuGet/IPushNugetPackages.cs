@@ -95,7 +95,7 @@ public interface IPushNugetPackages : IPack
                 PushNugetPackageConfiguration publishConfiguration = PublishConfigurations.Single(config => string.Equals(config.Name, ConfigName, StringComparison.OrdinalIgnoreCase));
                 DotNetNuGetPush(s => s.Apply(PublishSettingsBase)
                                       .Apply(PublishSettings)
-                                      .When(_  => publishConfiguration.CanBeUsed(),
+                                      .When(_ => publishConfiguration.CanBeUsed(),
                                             _ => _.SetApiKey(publishConfiguration.Key)
                                                   .SetSource(publishConfiguration.Source))
                                       .CombineWith(PublishPackageFiles,

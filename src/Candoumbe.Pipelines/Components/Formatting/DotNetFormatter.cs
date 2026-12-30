@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Text.Json.Serialization;
 using Fallout.Common.Tooling;
 
 namespace Candoumbe.Pipelines.Components.Formatting;
@@ -7,6 +8,7 @@ namespace Candoumbe.Pipelines.Components.Formatting;
 /// Formatter that can be used to format an application
 /// </summary>
 [TypeConverter(typeof(TypeConverter<DotNetFormatter>))]
+[JsonConverter(typeof(DotNetFormatterJsonConverter))]
 public class DotNetFormatter : Enumeration
 {
     /// <summary>

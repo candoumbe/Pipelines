@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using Candoumbe.Pipelines.Components.Docker;
 using Candoumbe.Pipelines.Components.NuGet;
 using Fallout.Common;
@@ -8,7 +7,6 @@ using Fallout.Common.Git;
 using Fallout.Common.IO;
 using Fallout.Common.Tools.GitHub;
 using Octokit;
-using static Fallout.Common.ChangeLog.ChangelogTasks;
 using static Serilog.Log;
 
 namespace Candoumbe.Pipelines.Components.GitHub;
@@ -46,17 +44,23 @@ public interface ICreateGithubRelease : IHaveGitHubRepository, IHaveChangeLog, I
             };
 
             string repositoryOwner = GitRepository.GetGitHubOwner();
+            string releaseVersion = MajorMinorPatchVersion;
             IReadOnlyList<Release> releases = await gitHubClient.Repository.Release.GetAll(repositoryOwner, repositoryName)
                                                                                            .ConfigureAwait(false);
 
-            if (!releases.AtLeastOnce(release => release.Name == MajorMinorPatchVersion))
+            if (!releases.AtLeastOnce(release => release.TagName == releaseVersion))
             {
-                string[] releaseNotes = ExtractChangelogSectionNotes(ChangeLogFile, MajorMinorPatchVersion).Select(line => $"{line}\n").ToArray();
-                NewRelease newRelease = new(MajorMinorPatchVersion)
+                string releaseNotes = ChangeLogFile.ExtractReleaseNotesFor(releaseVersion);
+                if (string.IsNullOrWhiteSpace(releaseNotes))
+                {
+                    Warning("No changelog notes found for release {Version}; creating the release without notes.", releaseVersion);
+                }
+
+                NewRelease newRelease = new(releaseVersion)
                 {
                     TargetCommitish = GitRepository.Commit,
-                    Body = string.Join("- ", releaseNotes),
-                    Name = MajorMinorPatchVersion,
+                    Body = releaseNotes,
+                    Name = releaseVersion,
                 };
 
                 Release release = await gitHubClient.Repository.Release.Create(repositoryOwner, repositoryName, newRelease)
@@ -84,9 +88,9 @@ public interface ICreateGithubRelease : IHaveGitHubRepository, IHaveChangeLog, I
                             RawData = File.OpenRead(asset)
                         };
 
-                        Information("Uploading {AssetName} ({AssetPath})", asset.Name, asset.ToString() );
+                        Information("Uploading {AssetName} ({AssetPath})", asset.Name, asset.ToString());
                         await gitHubClient.Repository.Release.UploadAsset(release, assetToUpload);
-                        Information("{AssetName} uploaded successfully", asset.Name );
+                        Information("{AssetName} uploaded successfully", asset.Name);
                     }
                     else
                     {
@@ -97,7 +101,7 @@ public interface ICreateGithubRelease : IHaveGitHubRepository, IHaveChangeLog, I
             }
             else
             {
-                Information("Release '{Version}' already exists - skipping ", MajorMinorPatchVersion);
+                Information("Release '{Version}' already exists - skipping ", releaseVersion);
             }
         });
 }

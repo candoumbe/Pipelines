@@ -47,7 +47,7 @@ public interface IWorkflow : IHaveGitRepository, IHaveGitVersion, IHaveChangeLog
 
             return;
 
-            static void CommitChangelogChanges(in AbsolutePath changelogFilePath,in string version)
+            static void CommitChangelogChanges(in AbsolutePath changelogFilePath, in string version)
             {
                 Information("Committing CHANGELOG.md ({ChangeLogFile})", changelogFilePath);
                 Git($"add {changelogFilePath}");
@@ -72,7 +72,7 @@ public interface IWorkflow : IHaveGitRepository, IHaveGitVersion, IHaveChangeLog
             bool exitCreatingFeature;
             do
             {
-                featureName = ( Name ?? Console.ReadLine() ?? string.Empty ).Trim()
+                featureName = (Name ?? Console.ReadLine() ?? string.Empty).Trim()
                     .Trim('/');
 
                 Verbose("Current feature name is {FeatureName}", featureName);
@@ -80,30 +80,30 @@ public interface IWorkflow : IHaveGitRepository, IHaveGitVersion, IHaveChangeLog
                 switch (featureName)
                 {
                     case not null when !string.IsNullOrWhiteSpace(featureName):
-                    {
-                        string branchName = ComputeSanitizedFeatureBranchName(branchNamePrefix, featureName);
-                        Information(
-                            """
+                        {
+                            string branchName = ComputeSanitizedFeatureBranchName(branchNamePrefix, featureName);
+                            Information(
+                                """
                             The branch '{BranchName}' will be created.
                             Confirm ? (Y/N)
                             """,
-                            branchName);
+                                branchName);
 
-                        switch (Console.ReadKey().Key)
-                        {
-                            case ConsoleKey.Y:
-                                CheckoutBranch(branchName, sourceBranch);
-                                exitCreatingFeature = true;
-                                break;
-
-                            default:
+                            switch (Console.ReadKey().Key)
                             {
-                                Information($"{Environment.NewLine}Exiting task.");
-                                exitCreatingFeature = true;
-                                break;
+                                case ConsoleKey.Y:
+                                    CheckoutBranch(branchName, sourceBranch);
+                                    exitCreatingFeature = true;
+                                    break;
+
+                                default:
+                                    {
+                                        Information($"{Environment.NewLine}Exiting task.");
+                                        exitCreatingFeature = true;
+                                        break;
+                                    }
                             }
                         }
-                    }
                         break;
                     default:
                         Information("Exiting task.");

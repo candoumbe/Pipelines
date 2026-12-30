@@ -1,5 +1,5 @@
 {
-    "dotnet.defaultSolution": "Candoumbe.Pipelines.sln",
+    "dotnet.defaultSolution": "Candoumbe.Pipelines.slnx",
     "chat.tools.terminal.autoApprove": {
         "./build.sh": true
     },

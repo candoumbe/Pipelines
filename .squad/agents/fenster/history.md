@@ -10,3 +10,4 @@
 - Project is a component-based CI/CD framework using composable interfaces.
 - New components belong under `src/Candoumbe.Pipelines/Components` in matching subfolders.
 - Keep composability and default interface implementations as first-class constraints.
+- **2026-12-30:** Log MTP support status once per project in both unit and integration test targets; keep the status check out of framework-level configuration so logs do not repeat per target framework.

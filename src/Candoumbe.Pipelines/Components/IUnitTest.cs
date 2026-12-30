@@ -37,7 +37,11 @@ public interface IUnitTest : ICompile, IHaveTests, IHaveCoverage
                                    .TryTriggers<IReportUnitTestCoverage>()
                                    .Executes(() =>
                                              {
-                                                 UnitTestsProjects.ForEach(project => Information(project));
+                                                 UnitTestsProjects.ForEach(project =>
+                                                     Information(project.IsMicrosoftTestingPlatformEnabled()
+                                                         ? "Project {Project} uses Microsoft Testing Platform (MTP)."
+                                                         : "Project {Project} does not use Microsoft Testing Platform (MTP).",
+                                                         project));
 
                                                  DotNetTest(s => s
                                                                 .Apply(UnitTestSettingsBase)

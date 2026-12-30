@@ -485,6 +485,8 @@ This project uses **Central Package Management**. All package versions are defin
 
 - Follows the **[Keep a Changelog](https://keepachangelog.com/en/1.0.0/)** format.
 - Update [`CHANGELOG.md`](CHANGELOG.md) with every user-facing change under the `[Unreleased]` section.
+- GitHub release tags use `MajorMinorPatchVersion`. Release notes come from the matching version section, or from `[Unreleased]` if it is absent; if the selected section is empty or neither exists, the release is created without notes and a warning is logged. Finalizing the changelog on a release or hotfix branch remains the preferred way to record permanent release notes.
+- Fallout's release-note extractor removes blank lines and includes only `###` headings and list-item lines; other text ends the section. Keep release-note content in list items, and use only one section per version or `[Unreleased]`.
 - Use the standard section headers:
 
 | Section                  | When to use                                    |

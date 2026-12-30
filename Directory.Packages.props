@@ -5,17 +5,20 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Candoumbe.Miscutilities" Version="0.15.0"/>
-    <PackageVersion Include="Candoumbe.Pipelines" Version="3.1.0"/>
-    <PackageVersion Include="Fallout.Common" Version="10.4.0"/>
-    <PackageVersion Include="Microsoft.Build" Version="18.13.1"/>
-    <PackageVersion Include="Microsoft.Build.Tasks.Core" Version="18.13.1"/>
-    <PackageVersion Include="Microsoft.Build.Utilities.Core" Version="18.13.1"/>
-    <PackageVersion Include="Microsoft.TeamFoundationServer.Client" Version="20.261.0-preview"/>
+    <PackageVersion Include="Candoumbe.Pipelines" Version="3.2.1"/>
+    <PackageVersion Include="Fallout.Common" Version="10.5.2"/>
+    <PackageVersion Include="Microsoft.Build" Version="18.9.6"/>
+    <PackageVersion Include="Microsoft.Build.Tasks.Core" Version="18.9.6"/>
+    <PackageVersion Include="Microsoft.Build.Utilities.Core" Version="18.9.6"/>
+    <PackageVersion Include="Microsoft.TeamFoundationServer.Client" Version="20.256.2"/>
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.0.5"/>
+    <PackageVersion Include="Microsoft.Extensions.ObjectPool" Version="10.0.16"/>
     <PackageVersion Include="NuGet.Frameworks" Version="8.0.1"/>
-    <PackageVersion Include="Roslynator.Analyzers" Version="5.1.0" />
-    <PackageVersion Include="Spectre.Console" Version="0.57.2" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="5.1.1" />
+    <PackageVersion Include="Spectre.Console" Version="0.58.0" />
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="11.0.1"/>
     <PackageVersion Include="System.Configuration.ConfigurationManager" Version="11.0.1"/>
+    <PackageVersion Include="YamlDotNet" Version="18.1.2"/>
   </ItemGroup>
   <ItemGroup Condition="'$(IsTestProject)' == 'false'">
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101"/>
@@ -24,7 +27,7 @@
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0"/>
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0"/>
     <PackageVersion Include="NSubstitute" Version="6.2.0"/>
-    <PackageVersion Include="xunit" Version="2.9.3"/>
+    <PackageVersion Include="xunit.v3" Version="4.0.4"/>
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2"/>
   </ItemGroup>
 </Project>
