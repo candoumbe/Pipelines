@@ -38,7 +38,11 @@ public interface IIntegrationTest : ICompile, IHaveTests, IHaveCoverage
                                           .Produces(IntegrationTestResultsDirectory / "*.xml")
                                           .Executes(() =>
                                                     {
-                                                        IntegrationTestsProjects.ForEach(project => Information(project));
+                                                        IntegrationTestsProjects.ForEach(project =>
+                                                            Information(project.IsMicrosoftTestingPlatformEnabled()
+                                                                ? "Project {Project} uses Microsoft Testing Platform (MTP)."
+                                                                : "Project {Project} does not use Microsoft Testing Platform (MTP).",
+                                                                project));
 
                                                         DotNetTest(s => s
                                                                        .Apply(IntegrationTestSettingsBase)
