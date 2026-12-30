@@ -19,7 +19,7 @@ namespace Candoumbe.Pipelines.Components
         /// </summary>
         public static readonly Configuration Release = new() { Value = nameof(Release) };
 
-        
+
         /// <summary>
         /// Implicit operator to convert a <see cref="Configuration"/> to <see langword="string"/>.
         /// </summary>
