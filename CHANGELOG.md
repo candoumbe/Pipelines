@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated transitive `YamlDotNet` to 18.1.2 to address GHSA-r5w3-c3gf-w53h.
 - Aligned the MSBuild packages to 18.9.6, the latest release compatible with the project's .NET 10 target.
 - Updated `Microsoft.TeamFoundationServer.Client` to 20.283.2-preview, removing its deprecated transitive dependencies.
+- Migrated the test project from the deprecated xUnit v2 packages to xUnit v3 4.0.4.
 
 ## [3.2.1] / 2026-12-23
 ### 🧹 Housekeeping
