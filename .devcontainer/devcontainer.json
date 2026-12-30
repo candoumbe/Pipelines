@@ -7,14 +7,15 @@
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/copilot-cli": {},
     "ghcr.io/devcontainers/features/docker-in-docker:4": {
-      "moby": true,
+      "moby": false,
       "dockerDashComposeVersion": "v2"
     },
     "ghcr.io/nils-geistmann/devcontainers-features/zsh": {
        "plugins": "git npm gh"
     },
     "ghcr.io/devcontainers/features/dotnet": {
-      "version": "11.0.101"
+      "version": "11.0.101",
+      "additionalVersions": "10.0.405"
     },
     "ghcr.io/devcontainers/features/node": {
       "version": "24"
