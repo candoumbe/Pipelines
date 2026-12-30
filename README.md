@@ -5,7 +5,7 @@
 [![GitHub raw issues](https://img.shields.io/github/issues-raw/candoumbe/pipelines)](https://github.com/candoumbe/pipelines/issues)
 [![Nuget](https://img.shields.io/nuget/vpre/candoumbe.pipelines)](https://nuget.org/packages/candoumbe.pipelines)
 
-A starter development kit to script your CI/CD using [Nuke].
+A starter development kit to script your CI/CD using [Fallout].
 
 ## Give a star
 
@@ -43,8 +43,8 @@ codebase.
 To get started you'll have to :
 
 1. install [Fallout.GlobalTool] dotnet tool (locally or globally)
-2. run `dotnet nuke :setup` to set up your pipeline project
-3. replace the `Nuke.Common` nuget dependency with [Candoumbe.Pipelines]
+2. run `dotnet fallout :setup` to set up your Fallout build project
+3. add [Candoumbe.Pipelines] to your build project
 
 From this point, you should be able to customize your pipeline by adding [components] \o/.
 
@@ -61,7 +61,7 @@ They are grouped in namespaces which correspond to their main task.
 Let's say you have the following `Build.cs` class as your starting pipeline
 
 ```csharp
-class Build : NukeBuild
+class Build : FalloutBuild
 {
     public static void Main() => Execute<Build>(x => x.Compile());
 
@@ -77,7 +77,7 @@ class Build : NukeBuild
 you can get rid of the `Compile` property and use the [ICompile] component instead.
 
 ```csharp
-class Build : NukeBuild, ICompile
+class Build : FalloutBuild, ICompile
 {
     public static void Main() => Execute<Build>(x => ((ICompile)x).Compile());
 
@@ -133,7 +133,7 @@ using [IGitFlowWithPullRequest] or [IGitHubFlowWithPullRequest] components, the 
 a pull request once you're done working on your feature / hotfix.
 
 ```csharp
-class Build : NukeBuild, IGitFlowWithPullRequest
+class Build : FalloutBuild, IGitFlowWithPullRequest
 {
     public static void Main() => Execute<Build>(x => x.Compile());
 
@@ -149,7 +149,7 @@ class Build : NukeBuild, IGitFlowWithPullRequest
 or
 
 ```csharp
-class Build : NukeBuild, IGitHubFlowWithPullRequest
+class Build : FalloutBuild, IGitHubFlowWithPullRequest
 {
     public static void Main() => Execute<Build>(x => x.Compile());
 
@@ -246,14 +246,14 @@ Override the setting in your VS Code user settings :
 1. Clone the repository
 2. Open the folder in VS Code
 3. When prompted, click **"Reopen in Container"** (or run `Dev Containers: Reopen in Container` from the command palette)
-4. Wait for the container to build — the .NET SDK, dependencies, and tools (nuke, gitversion, dotnet-format) are automatically restored via `./build.sh restore`
+4. Wait for the container to build — the .NET SDK, dependencies, and tools (Fallout, GitVersion, dotnet-format) are automatically restored via `./build.sh restore`
 5. Run `./build.sh compile` to verify the setup
 
 ### Without devcontainer
 
 If you prefer to work without a devcontainer, install the following manually :
 
-- [.NET SDK 10.0.101](https://dotnet.microsoft.com/download)
+- [.NET SDK 11.0.101](https://dotnet.microsoft.com/download) (the version pinned in `global.json`; the library targets .NET 10)
 - [Git](https://git-scm.com/)
 - native CLI depending on your operating system.
 
