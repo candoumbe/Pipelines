@@ -1,9 +1,9 @@
 ---
-updated_at: 2026-04-26T18:26:13.741Z
-focus_area: Initial setup
+updated_at: 2026-12-30T11:43:00.947Z
+focus_area: MTP test-platform logging
 active_issues: []
 ---
 
 # What We're Focused On
 
-Getting started. Updated by coordinator at session start.
+Clarifying Microsoft Testing Platform detection in unit and integration test runs.
