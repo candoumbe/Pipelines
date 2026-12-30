@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using Candoumbe.Pipelines.Components.Docker;
 using Candoumbe.Pipelines.Components.NuGet;
 using Fallout.Common;
@@ -89,9 +88,9 @@ public interface ICreateGithubRelease : IHaveGitHubRepository, IHaveChangeLog, I
                             RawData = File.OpenRead(asset)
                         };
 
-                        Information("Uploading {AssetName} ({AssetPath})", asset.Name, asset.ToString() );
+                        Information("Uploading {AssetName} ({AssetPath})", asset.Name, asset.ToString());
                         await gitHubClient.Repository.Release.UploadAsset(release, assetToUpload);
-                        Information("{AssetName} uploaded successfully", asset.Name );
+                        Information("{AssetName} uploaded successfully", asset.Name);
                     }
                     else
                     {
