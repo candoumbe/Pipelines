@@ -44,7 +44,7 @@ public interface ICreateGithubRelease : IHaveGitHubRepository, IHaveChangeLog, I
             };
 
             string repositoryOwner = GitRepository.GetGitHubOwner();
-            string releaseVersion = PackageVersion;
+            string releaseVersion = MajorMinorPatchVersion;
             IReadOnlyList<Release> releases = await gitHubClient.Repository.Release.GetAll(repositoryOwner, repositoryName)
                                                                                            .ConfigureAwait(false);
 

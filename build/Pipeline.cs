@@ -18,7 +18,7 @@ using Project = Fallout.Solutions.Project;
 [GitHubActions("integration",
     GitHubActionsImage.UbuntuLatest,
     AutoGenerate = false,
-    OnPushBranchesIgnore = [IHaveMainBranch.MainBranchName],
+    OnPushBranchesIgnore = [IHaveMainBranch.MainBranchName, "release/*"],
     FetchDepth = 0,
     InvokedTargets = [nameof(ICompile.Compile), nameof(IPack.Pack), nameof(IPushNugetPackages.Publish)],
     CacheKeyFiles = ["global.json", "src/**/*.csproj"],

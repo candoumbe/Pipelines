@@ -48,7 +48,7 @@ public interface ICompile : IHaveSolution, IHaveConfiguration
                              (settings, gitVersion) => settings.SetAssemblyVersion(gitVersion.GitVersion.AssemblySemVer)
                                                                .SetFileVersion(gitVersion.GitVersion.AssemblySemFileVer)
                                                                .SetInformationalVersion(gitVersion.GitVersion.InformationalVersion)
-                                                               .SetVersion(gitVersion.PackageVersion)
+                                                               .SetVersion(gitVersion.GitVersion.NuGetVersion)
                                                                .SetSymbolPackageFormat(DotNetSymbolPackageFormat.snupkg)
                                                                .WhenNotNull(this as IHaveChangeLog,
                                                                             (setting, changelog) => setting.SetPackageReleaseNotes(changelog.ReleaseNotes))

@@ -7,15 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.0] / 2026-12-30
+### 🚀 New features
+- Added diagnostic logging to indicate whether each unit- and integration-test project uses Microsoft Testing Platform (MTP).
+
 ### 🚨 Fixes
 - Fixed injection of `IDotnetFormat.Formatters` when formatter names are configured as JSON strings.
-- Use the built NuGet version for GitHub release tags and fall back to Unreleased notes when the matching changelog section is absent.
+- Select GitHub release notes from the matching changelog section, fall back to `[Unreleased]` when it is absent, and identify existing releases by tag.
 - Updated transitive `YamlDotNet` to 18.1.2 to address GHSA-r5w3-c3gf-w53h.
 - Aligned the MSBuild packages to 18.9.6, the latest release compatible with the project's .NET 10 target.
 - Switched `Microsoft.TeamFoundationServer.Client` to the stable 20.256.2 release and updated its transitive `Microsoft.Data.SqlClient` and `Microsoft.Extensions.ObjectPool` dependencies to remove deprecated packages and avoid a prerelease dependency in stable packages.
-- Migrated the test project from the deprecated xUnit v2 packages to xUnit v3 4.0.4.
 
 ### 🧹 Housekeeping
+- Updated Fallout from 10.4.0 to 10.5.2.
+- Updated the development environment to .NET SDK 11.0.101 while retaining .NET 10 targeting support, and migrated the default solution to `Candoumbe.Pipelines.slnx`.
+- Migrated the test project from the deprecated xUnit v2 packages to xUnit v3 4.0.4.
+- Updated README setup instructions and examples for Fallout and the current .NET SDK.
 - Applied .NET formatting rules across the solution.
 
 ## [3.2.1] / 2026-12-23
@@ -395,7 +402,9 @@ So now `{MutationTestDirectory}/[{framework}]` is now changed to `{MutationTestD
 ## [0.1.0] / 2022-10-23
 - Initial release
 
-[Unreleased]: https://github.com/candoumbe/Pipelines/compare/3.2.0...HEAD
+[Unreleased]: https://github.com/candoumbe/Pipelines/compare/3.3.0...HEAD
+[3.3.0]: https://github.com/candoumbe/Pipelines/compare/3.2.1...3.3.0
+[3.2.1]: https://github.com/candoumbe/Pipelines/compare/3.2.0...3.2.1
 [3.2.0]: https://github.com/candoumbe/Pipelines/compare/3.1.0...3.2.0
 [3.1.0]: https://github.com/candoumbe/Pipelines/compare/3.0.1...3.1.0
 [3.0.1]: https://github.com/candoumbe/Pipelines/compare/3.0.0...3.0.1
