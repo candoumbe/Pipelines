@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🚨 Fixes
 - Use the built NuGet version for GitHub release tags and fall back to Unreleased notes when the matching changelog section is absent.
+- Updated transitive `YamlDotNet` to 18.1.2 to address GHSA-r5w3-c3gf-w53h.
 
 ## [3.2.1] / 2026-12-23
 ### 🧹 Housekeeping
