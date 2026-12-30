@@ -5,5 +5,14 @@
   ],
   "assignees": [ "candoumbe" ],
   "addLabels": [ "package-update" ],
-  "automerge": false
+  "automerge": false,
+  "packageRules": [
+    {
+      "matchPackageNames": [ "/(?i)^fallout\\./" ],
+      "groupName": "fallout packages",
+      "separateMajorMinor": false,
+      "separateMinorPatch": false,
+      "separateMultipleMajor": false
+    }
+  ]
 }
