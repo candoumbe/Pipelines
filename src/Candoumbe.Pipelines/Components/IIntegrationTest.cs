@@ -48,11 +48,13 @@ public interface IIntegrationTest : ICompile, IHaveTests, IHaveCoverage
                                                                        .Apply(IntegrationTestSettingsBase)
                                                                        .Apply(IntegrationTestSettings)
                                                                        .CombineWith(IntegrationTestsProjects,
-                                                                                    (cs, project) => cs.SetProjectFile(project)
-                                                                                        .CombineWith(project.GetTargetFrameworks(),
-                                                                                                     (setting, framework) => setting.Apply<DotNetTestSettings, (Project, string)>(ProjectIntegrationTestSettingsBase, (project, framework))
-                                                                                                         .Apply<DotNetTestSettings, (Project, string)>(ProjectIntegrationTestSettings, (project, framework))
-                                                                                                    )));
+                                                                                     (cs, project) =>
+                                                                                         (project.IsMicrosoftTestingPlatformEnabled()
+                                                                                             ? cs.SetProcessAdditionalArguments($"--project {project.Path}")
+                                                                                             : cs.SetProjectFile(project))
+                                                                                         .CombineWith(project.GetTargetFrameworks(),
+                                                                                                      (setting, framework) => setting.Apply<DotNetTestSettings, (Project, string)>(ProjectIntegrationTestSettingsBase, (project, framework))
+                                                                                                          .Apply<DotNetTestSettings, (Project, string)>(ProjectIntegrationTestSettings, (project, framework)))));
                                                     });
 
     internal sealed Configure<DotNetTestSettings> IntegrationTestSettingsBase => _ => _.SetConfiguration(Configuration)
