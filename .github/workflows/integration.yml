@@ -21,6 +21,7 @@ on:
     branches-ignore:
       - main
       - 'release/*'
+      - 'hotfix/*'
   pull_request:
     paths-ignore:
       - 'docs/*'
