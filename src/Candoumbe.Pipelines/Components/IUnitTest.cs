@@ -14,7 +14,7 @@ namespace Candoumbe.Pipelines.Components;
 /// <summary>
 /// The <see cref="IUnitTest"/> component defines a single <see cref="UnitTests"/> target runs unit tests
 /// </summary>
-public interface IUnitTest : ICompile, IHaveTests, IHaveCoverage
+public interface IUnitTest : ICompile, IHaveTests, IHaveCoverage, IMicrosoftTestingPlatformUnitTestSettings, IVSTestUnitTestSettings
 {
     /// <summary>
     /// Projects that contain unit tests
@@ -50,8 +50,8 @@ public interface IUnitTest : ICompile, IHaveTests, IHaveCoverage
                                                                              (cs, project) =>
                                                                              {
                                                                                  cs = project.IsMicrosoftTestingPlatformEnabled()
-                                                                                     ? cs.SetProcessAdditionalArguments($"--project {project.Path}")
-                                                                                     : cs.SetProjectFile(project);
+                                                                                     ? ConfigureMtpUnitTestProject(cs, project)
+                                                                                     : ConfigureVSTestUnitTestProject(cs, project);
 
                                                                                  return cs.CombineWith(project.GetTargetFrameworks(),
                                                                                                         (setting, framework) => setting.Apply<DotNetTestSettings, (Project, string)>(ProjectUnitTestSettingsBase, (project, framework))
@@ -75,27 +75,15 @@ public interface IUnitTest : ICompile, IHaveTests, IHaveCoverage
         => (settings, tuple) =>
         {
             bool usesMicrosoftTestingPlatform = tuple.project.IsMicrosoftTestingPlatformEnabled();
-            string trxReportPath = $"{UnitTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.trx"}";
-
             settings = settings.SetFramework(tuple.framework);
             settings = usesMicrosoftTestingPlatform
-                ? settings.AddProcessAdditionalArguments("--", "--report-trx", "--report-trx-filename", trxReportPath)
-                : settings.AddLoggers($"trx;LogFileName={tuple.project.Name}.{tuple.framework}.trx");
+                ? ConfigureMtpUnitTestReport(settings, tuple.project, tuple.framework, UnitTestResultsDirectory)
+                : ConfigureVSTestUnitTestReport(settings, tuple.project, tuple.framework, UnitTestResultsDirectory);
 
             return settings.WhenNotNull(this.As<IReportCoverage>(),
-                                        (coverageSettings, _) => usesMicrosoftTestingPlatform switch
-                                        {
-                                            true => coverageSettings.AddProcessAdditionalArguments(
-                                            [
-                                                "--coverage", // Enable to collect coverage
-                                                "--coverage-output-format 'cobertura'",
-                                                $" --coverage-output '{UnitTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.xml"}'"
-                                            ]),
-                                            _ => coverageSettings.EnableCollectCoverage()
-                                                .SetCoverletOutputFormat(CoverletOutputFormat.cobertura)
-                                                .SetCoverletOutput(UnitTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.xml")
-                                                .SetResultsDirectory(UnitTestResultsDirectory)
-                                        });
+                                        (coverageSettings, _) => usesMicrosoftTestingPlatform
+                                            ? ConfigureMtpUnitTestCoverage(coverageSettings, tuple.project, tuple.framework, UnitTestResultsDirectory)
+                                            : ConfigureVSTestUnitTestCoverage(coverageSettings, tuple.project, tuple.framework, UnitTestResultsDirectory));
         };
 
     /// <summary>

@@ -53,9 +53,12 @@ public class MtpTargetHost : FalloutBuild, IUnitTest, IIntegrationTest
             return MtpDotNetShim.Run(args);
         }
 
-        return Environment.GetEnvironmentVariable("CANDOUMBE_PIPELINES_TEST_WITH_COVERAGE_HOST") == "true"
-            ? Execute<IntegrationCoverageTargetHost>(build => ((IIntegrationTest)build).IntegrationTests)
-            : Execute<MtpTargetHost>(build => ((IUnitTest)build).UnitTests);
+        return Environment.GetEnvironmentVariable("CANDOUMBE_PIPELINES_TEST_WITH_COVERAGE_HOST") switch
+        {
+            "unit" => Execute<UnitCoverageTargetHost>(build => ((IUnitTest)build).UnitTests),
+            "integration" => Execute<IntegrationCoverageTargetHost>(build => ((IIntegrationTest)build).IntegrationTests),
+            _ => Execute<MtpTargetHost>(build => ((IUnitTest)build).UnitTests)
+        };
     }
 
     /// <summary>
@@ -137,6 +140,14 @@ internal static class MtpDotNetShim
         else
         {
             Console.WriteLine($"VSTEST_LOGGER_ACCEPTED:{Path.GetFileName(projectPath)}:{logger}");
+        }
+
+        if (exitCode == 0)
+        {
+            foreach (string argument in args)
+            {
+                Console.WriteLine($"TEST_ARGUMENT:{Path.GetFileName(projectPath)}:{argument}");
+            }
         }
 
         return exitCode;

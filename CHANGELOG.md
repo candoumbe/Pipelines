@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🧹 Housekeeping
+- Extracted Microsoft Testing Platform and VSTest unit-test and coverage collection settings into dedicated components while retaining per-project runner detection and shared coverage reporting. ([#320](https://github.com/candoumbe/Pipelines/issues/320))
+
+### 🚨 Fixes
+- Pass Microsoft Testing Platform unit-test report and coverage paths as single arguments, including when they contain spaces, and pass the Cobertura format without literal quotes. ([#320](https://github.com/candoumbe/Pipelines/issues/320))
+- Write VSTest unit-test TRX reports to the configured results directory even when coverage collection is disabled. ([#320](https://github.com/candoumbe/Pipelines/issues/320))
+
 ## [3.3.2] / 2026-12-31
 ### 🚨 Fixes
 - Generate TRX reports for Microsoft Testing Platform unit and integration tests using its native `--report-trx` and `--report-trx-filename` options instead of the unsupported VSTest `--logger` syntax. ([#318](https://github.com/candoumbe/pipelines/issues/318))

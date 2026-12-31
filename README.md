@@ -86,6 +86,12 @@ class Build : FalloutBuild, ICompile
 
 In the example above, the build pipeline benefits from the [ICompile] component which comes with a default implementation of the `Compile` target.
 
+#### Unit tests and coverage
+
+`IUnitTest` detects Microsoft Testing Platform and VSTest projects individually, so a pipeline can run both kinds of projects. Its `IMicrosoftTestingPlatformUnitTestSettings` and `IVSTestUnitTestSettings` components configure each runner's project selection, TRX output, and coverage collection. Their methods can be overridden on the build when runner-specific customization is needed; the existing `UnitTestSettings` and `ProjectUnitTestSettings` hooks remain available.
+
+Coverage collection is enabled when the build implements `IReportCoverage`. `IReportUnitTestCoverage` remains shared by both runners and generates reports from the collected XML files, optionally publishing them to Codecov.
+
 #### `Candoumbe.Pipelines.Components.Workflows`
 
 This workspace contains components related to branching strategies and providing tools that can help normalize how teams works.

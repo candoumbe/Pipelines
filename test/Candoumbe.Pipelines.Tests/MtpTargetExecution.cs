@@ -11,32 +11,44 @@ internal static class MtpTargetExecution
 {
     private static readonly SemaphoreSlim s_targetExecutionLock = new(1, 1);
 
-    public static async Task<(int ExitCode, string Output)> RunAsync(string target, bool useCoverageHost = false)
+    public static async Task<(int ExitCode, string Output)> RunAsync(string target, bool useCoverageHost = false, bool useFixturePathWithSpaces = false)
     {
         await s_targetExecutionLock.WaitAsync();
+        DirectoryInfo temporaryFixtureDirectory = null;
 
         try
         {
-            return await RunCoreAsync(target, useCoverageHost);
+            string fixtureDirectory = Path.Combine(FindRepositoryRoot(), "test", "Candoumbe.Pipelines.Tests", "Fixtures", "MtpTargets");
+            if (useFixturePathWithSpaces)
+            {
+                temporaryFixtureDirectory = Directory.CreateTempSubdirectory("pipelines fixtures ");
+                foreach (string sourceFile in Directory.GetFiles(fixtureDirectory))
+                {
+                    File.Copy(sourceFile, Path.Combine(temporaryFixtureDirectory.FullName, Path.GetFileName(sourceFile)));
+                }
+
+                fixtureDirectory = temporaryFixtureDirectory.FullName;
+            }
+
+            return await RunCoreAsync(target, useCoverageHost, Path.Combine(fixtureDirectory, "MtpTargets.slnx"));
         }
         finally
         {
-            s_targetExecutionLock.Release();
+            try
+            {
+                temporaryFixtureDirectory?.Delete(recursive: true);
+            }
+            finally
+            {
+                s_targetExecutionLock.Release();
+            }
         }
     }
 
-    private static async Task<(int ExitCode, string Output)> RunCoreAsync(string target, bool useCoverageHost)
+    private static async Task<(int ExitCode, string Output)> RunCoreAsync(string target, bool useCoverageHost, string fixtureSolutionPath)
     {
-        string repositoryRoot = FindRepositoryRoot();
         string testAssemblyPath = typeof(IUnitTestTests).Assembly.Location;
         string targetHostAssemblyPath = typeof(TargetHostMarker).Assembly.Location;
-        string fixtureSolutionPath = Path.Combine(
-            repositoryRoot,
-            "test",
-            "Candoumbe.Pipelines.Tests",
-            "Fixtures",
-            "MtpTargets",
-            "MtpTargets.slnx");
         string targetHostOutputDirectory = Path.GetDirectoryName(targetHostAssemblyPath)
             ?? throw new InvalidOperationException("Could not locate the target host assembly directory.");
         string targetHostExecutablePath = Path.Combine(
@@ -68,7 +80,9 @@ internal static class MtpTargetExecution
         startInfo.ArgumentList.Add("--solution");
         startInfo.ArgumentList.Add(fixtureSolutionPath);
         startInfo.Environment["DOTNET_EXE"] = targetHostExecutablePath;
-        startInfo.Environment["CANDOUMBE_PIPELINES_TEST_WITH_COVERAGE_HOST"] = useCoverageHost ? "true" : "false";
+        startInfo.Environment["CANDOUMBE_PIPELINES_TEST_WITH_COVERAGE_HOST"] = useCoverageHost
+            ? target == "UnitTests" ? "unit" : "integration"
+            : "false";
 
         using Process process = Process.Start(startInfo)
             ?? throw new InvalidOperationException("Could not start the target host.");
