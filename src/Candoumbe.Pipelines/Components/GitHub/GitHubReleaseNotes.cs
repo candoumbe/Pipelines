@@ -11,7 +11,7 @@ public static class GitHubReleaseNotes
 {
     /// <summary>
     /// Reads a changelog file and selects its notes for the specified version.
-    /// If that section is absent, uses Unreleased; if both are absent or the file is missing, returns an empty string.
+    /// If that section is absent or empty, uses Unreleased; if both are absent or empty or the file is missing, returns an empty string.
     /// </summary>
     public static string ExtractReleaseNotesFor(this AbsolutePath changelogFile, string version)
     {
@@ -33,6 +33,6 @@ public static class GitHubReleaseNotes
         {
         }
 
-        return notes;
+        return string.IsNullOrWhiteSpace(notes) ? null : notes;
     }
 }
