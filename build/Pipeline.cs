@@ -79,6 +79,8 @@ public class Pipeline : EnhancedBuild,
     ///<inheritdoc/>
     Solution IHaveSolution.Solution => Solution;
 
+    string IGitFlow.ReleaseBranchPrefix => "releases";
+
     ///<inheritdoc/>
     IEnumerable<Project> IUnitTest.UnitTestsProjects => Solution.AllProjects.Where(project => project.Name.EndsWith(".Tests", StringComparison.OrdinalIgnoreCase));
 
