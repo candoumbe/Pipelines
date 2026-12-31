@@ -70,23 +70,35 @@ public interface IIntegrationTest : ICompile, IHaveTests, IHaveCoverage
     public Configure<DotNetTestSettings> IntegrationTestSettings => _ => _;
 
     internal Configure<DotNetTestSettings, (Project project, string framework)> ProjectIntegrationTestSettingsBase
-        => (settings, tuple) => settings.SetFramework(tuple.framework)
-               .WhenNotNull(this.As<IReportCoverage>(),
-                            (coverageSettings, _) => tuple.project.IsMicrosoftTestingPlatformEnabled() switch
-                            {
-                                true => coverageSettings.AddProcessAdditionalArguments(
-                                [
-                                    "--",
-                                    "--coverage", // Enable to collect coverage
-                                    "--coverage-output-format 'cobertura'",
-                                    $" --coverage-output '{IntegrationTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.xml"}'"
-                                ]),
-                                _ => coverageSettings.EnableCollectCoverage()
-                                    .AddLoggers($"trx;LogFileName={tuple.project.Name}.{tuple.framework}.trx")
-                                    .SetCoverletOutputFormat(CoverletOutputFormat.cobertura)
-                                    .SetCoverletOutput(IntegrationTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.xml")
-                                    .SetResultsDirectory(IntegrationTestResultsDirectory)
-                            });
+        => (settings, tuple) =>
+        {
+            bool usesMicrosoftTestingPlatform = tuple.project.IsMicrosoftTestingPlatformEnabled();
+            string trxReportPath = $"{IntegrationTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.trx"}";
+
+            settings = settings.SetFramework(tuple.framework);
+            if (usesMicrosoftTestingPlatform)
+            {
+                settings = settings.AddProcessAdditionalArguments(
+                    "--",
+                    "--report-trx",
+                    "--report-trx-filename",
+                    trxReportPath);
+            }
+
+            return settings.WhenNotNull(this.As<IReportCoverage>(),
+                                        (coverageSettings, _) => usesMicrosoftTestingPlatform
+                                            ? coverageSettings.AddProcessAdditionalArguments(
+                                            [
+                                                "--coverage", // Enable to collect coverage
+                                                "--coverage-output-format 'cobertura'",
+                                                $" --coverage-output '{IntegrationTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.xml"}'"
+                                            ])
+                                            : coverageSettings.EnableCollectCoverage()
+                                                .AddLoggers($"trx;LogFileName={tuple.project.Name}.{tuple.framework}.trx")
+                                                .SetCoverletOutputFormat(CoverletOutputFormat.cobertura)
+                                                .SetCoverletOutput(IntegrationTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.xml")
+                                                .SetResultsDirectory(IntegrationTestResultsDirectory));
+        };
 
     /// <summary>
     /// Configure / override integration test settings at project level

@@ -37,7 +37,7 @@ public class IIntegrationTestTests
     }
 
     [Fact]
-    public async Task Given_MtpProject_When_RunningIntegrationTestsTarget_Then_PassesTheFullProjectPath()
+    public async Task Given_MtpProject_When_RunningIntegrationTestsTarget_Then_UsesMtpTrxReportingOptions()
     {
         // Act
         (int ExitCode, string Output) result = await MtpTargetExecution.RunAsync("IntegrationTests");
@@ -46,5 +46,20 @@ public class IIntegrationTestTests
         result.ExitCode.Should().Be(0, result.Output);
         result.Output.Should().Contain("MTP_PROJECT_ACCEPTED:");
         result.Output.Should().Contain("Mtp.IntegrationTests.csproj");
+        result.Output.Should().Contain("MTP_TRX_REPORT_ENABLED");
+        result.Output.Should().Contain("integration-tests");
+        result.Output.Should().Contain("Mtp.IntegrationTests.net10.0.trx");
+    }
+
+    [Fact]
+    public async Task Given_VSTestProject_When_RunningIntegrationTestsTarget_Then_UsesVSTestLogger()
+    {
+        // Act
+        (int ExitCode, string Output) result = await MtpTargetExecution.RunAsync("IntegrationTests", useCoverageHost: true);
+
+        // Assert
+        result.ExitCode.Should().Be(0, result.Output);
+        result.Output.Should().Contain(
+            "VSTEST_LOGGER_ACCEPTED:VSTest.IntegrationTests.csproj:trx;LogFileName=VSTest.IntegrationTests.net10.0.trx");
     }
 }
