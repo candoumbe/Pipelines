@@ -20,7 +20,7 @@ public sealed class TargetHostMarker
 }
 
 /// <summary>
-/// Executes test component targets against the MTP fixture projects.
+/// Executes test component targets against MTP and VSTest fixture projects.
 /// </summary>
 public class MtpTargetHost : FalloutBuild, IUnitTest, IIntegrationTest
 {
@@ -47,9 +47,16 @@ public class MtpTargetHost : FalloutBuild, IUnitTest, IIntegrationTest
     /// Runs the unit-test target by default.
     /// </summary>
     public static int Main(string[] args)
-        => args.Length > 0 && args[0] == "test"
-            ? MtpDotNetShim.Run(args)
+    {
+        if (args.Length > 0 && args[0] == "test")
+        {
+            return MtpDotNetShim.Run(args);
+        }
+
+        return Environment.GetEnvironmentVariable("CANDOUMBE_PIPELINES_TEST_WITH_COVERAGE_HOST") == "true"
+            ? Execute<IntegrationCoverageTargetHost>(build => ((IIntegrationTest)build).IntegrationTests)
             : Execute<MtpTargetHost>(build => ((IUnitTest)build).UnitTests);
+    }
 
     /// <summary>
     /// Disables build operations for the fixture target.
@@ -61,24 +68,75 @@ internal static class MtpDotNetShim
 {
     public static int Run(string[] args)
     {
-        int exitCode = 14;
+        string projectPath = string.Empty;
+        string trxReportFilename = string.Empty;
+        string logger = string.Empty;
+        bool usesMtp = false;
+        bool trxReportEnabled = false;
+        int exitCode = 0;
 
-        for (int index = 1; index < args.Length - 1; index++)
+        for (int index = 1; index < args.Length; index++)
         {
-            if (args[index] == "--project")
+            if (args[index] == "--project" && index + 1 < args.Length)
             {
-                string projectPath = args[index + 1];
-                exitCode = !Path.IsPathRooted(projectPath) || Path.GetExtension(projectPath) != ".csproj"
-                    ? 13
-                    : !File.Exists(projectPath)
-                        ? 12
-                        : 0;
-
-                if (exitCode == 0)
-                {
-                    Console.WriteLine($"MTP_PROJECT_ACCEPTED:{projectPath}");
-                }
+                projectPath = args[++index];
+                usesMtp = true;
             }
+            else if (args[index] == "--report-trx")
+            {
+                trxReportEnabled = true;
+                usesMtp = true;
+            }
+            else if (args[index] == "--report-trx-filename" && index + 1 < args.Length)
+            {
+                trxReportFilename = args[++index];
+                usesMtp = true;
+            }
+            else if (args[index] == "--logger" && index + 1 < args.Length)
+            {
+                logger = args[++index];
+            }
+            else if (projectPath.Length == 0 && Path.GetExtension(args[index]) == ".csproj")
+            {
+                projectPath = args[index];
+            }
+        }
+
+        if (projectPath.Length == 0 || !Path.IsPathRooted(projectPath) || !File.Exists(projectPath))
+        {
+            exitCode = 12;
+        }
+        else if (usesMtp)
+        {
+            if (!trxReportEnabled ||
+                trxReportFilename.Length == 0 ||
+                Path.GetExtension(trxReportFilename) != ".trx" ||
+                logger.Length != 0)
+            {
+                exitCode = 15;
+            }
+            else
+            {
+                Console.WriteLine($"MTP_PROJECT_ACCEPTED:{projectPath}");
+                Console.WriteLine($"MTP_TRX_REPORT_ENABLED:{trxReportFilename}");
+            }
+        }
+        else if (trxReportEnabled || trxReportFilename.Length != 0)
+        {
+            exitCode = 16;
+        }
+        else if (logger.Length == 0)
+        {
+            exitCode = 0;
+        }
+        else if (!logger.StartsWith("trx;LogFileName=", StringComparison.Ordinal) ||
+                 Path.GetExtension(logger[(logger.IndexOf('=') + 1)..]) != ".trx")
+        {
+            exitCode = 16;
+        }
+        else
+        {
+            Console.WriteLine($"VSTEST_LOGGER_ACCEPTED:{Path.GetFileName(projectPath)}:{logger}");
         }
 
         return exitCode;
