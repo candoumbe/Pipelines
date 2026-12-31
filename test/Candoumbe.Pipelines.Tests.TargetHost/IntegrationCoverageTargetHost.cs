@@ -4,8 +4,6 @@ using System.Linq;
 using Candoumbe.Pipelines.Components;
 using Fallout.Common;
 using Fallout.Common.ProjectModel;
-using Fallout.Common.Tooling;
-using Fallout.Common.Tools.DotNet;
 using Project = Fallout.Solutions.Project;
 using Solution = Fallout.Common.ProjectModel.Solution;
 
