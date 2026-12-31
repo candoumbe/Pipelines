@@ -120,7 +120,10 @@ public class Pipeline : EnhancedBuild,
             return;
         }
 
-        const string publishCondition = "github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))";
+        string hotfixBranchPrefix = this.As<IDoHotfixWorkflow>().HotfixBranchPrefix;
+        string releaseBranchPrefix = this.As<IGitFlow>().ReleaseBranchPrefix;
+        const string mainBranchName = IHaveMainBranch.MainBranchName;
+        string publishCondition = $"github.event_name == 'push' && (github.ref == 'refs/heads/{mainBranchName}' || startsWith(github.ref, 'refs/heads/{releaseBranchPrefix}/') || startsWith(github.ref, 'refs/heads/{hotfixBranchPrefix}/'))";
 
         pipeline.Insert(GitHubActionsStepPosition.PreRun, new GitHubActionsCustomStep
         {
