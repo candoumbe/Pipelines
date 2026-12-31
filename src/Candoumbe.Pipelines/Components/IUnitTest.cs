@@ -72,26 +72,31 @@ public interface IUnitTest : ICompile, IHaveTests, IHaveCoverage
     public Configure<DotNetTestSettings> UnitTestSettings => _ => _;
 
     internal Configure<DotNetTestSettings, (Project project, string framework)> ProjectUnitTestSettingsBase
-        => (settings, tuple) => settings.SetFramework(tuple.framework)
-               .AddLoggers($"trx;LogFileName={tuple.project.Name}.{tuple.framework}.trx")
-               .WhenNotNull(this.As<IReportCoverage>(),
-                            (options, _) => options
-                                .WhenNotNull(this.As<IReportCoverage>(),
-                                             (coverageSettings, _) => tuple.project.IsMicrosoftTestingPlatformEnabled() switch
-                                             {
-                                                 true => coverageSettings.AddProcessAdditionalArguments(
-                                                 [
-                                                     "--",
-                                                     "--coverage", // Enable to collect coverage
-                                                     "--coverage-output-format 'cobertura'",
-                                                     $" --coverage-output '{UnitTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.xml"}'"
-                                                 ]),
-                                                 _ => coverageSettings.EnableCollectCoverage()
-                                                         .SetCoverletOutputFormat(CoverletOutputFormat.cobertura)
-                                                         .SetCoverletOutput(UnitTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.xml")
-                                                         .SetResultsDirectory(UnitTestResultsDirectory)
-                                             })
-                           );
+        => (settings, tuple) =>
+        {
+            bool usesMicrosoftTestingPlatform = tuple.project.IsMicrosoftTestingPlatformEnabled();
+            string trxReportPath = $"{UnitTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.trx"}";
+
+            settings = settings.SetFramework(tuple.framework);
+            settings = usesMicrosoftTestingPlatform
+                ? settings.AddProcessAdditionalArguments("--", "--report-trx", "--report-trx-filename", trxReportPath)
+                : settings.AddLoggers($"trx;LogFileName={tuple.project.Name}.{tuple.framework}.trx");
+
+            return settings.WhenNotNull(this.As<IReportCoverage>(),
+                                        (coverageSettings, _) => usesMicrosoftTestingPlatform switch
+                                        {
+                                            true => coverageSettings.AddProcessAdditionalArguments(
+                                            [
+                                                "--coverage", // Enable to collect coverage
+                                                "--coverage-output-format 'cobertura'",
+                                                $" --coverage-output '{UnitTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.xml"}'"
+                                            ]),
+                                            _ => coverageSettings.EnableCollectCoverage()
+                                                .SetCoverletOutputFormat(CoverletOutputFormat.cobertura)
+                                                .SetCoverletOutput(UnitTestResultsDirectory / $"{tuple.project.Name}.{tuple.framework}.xml")
+                                                .SetResultsDirectory(UnitTestResultsDirectory)
+                                        });
+        };
 
     /// <summary>
     /// Configure / override unit test settings at the project level

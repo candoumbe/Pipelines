@@ -22,6 +22,16 @@
 **What:** Cover both public `UnitTests` and `IntegrationTests` targets by running them against small MTP fixture projects. A managed local `dotnet` shim accepts only an existing absolute `.csproj` passed immediately after `--project`, and emits a marker verified by the tests; no reflection, internals, build, restore, or real test execution is used.
 **Why:** Checking `Project.Path` alone would not prove what the target passes to the CLI. Executing each public target verifies the emitted arguments and gives a safe, deterministic failure for the old behavior. Both tests passed with the fix and failed when temporarily run against the previous unit project-name behavior and integration project-file behavior. Final focused command: `dotnet test test/Candoumbe.Pipelines.Tests/Candoumbe.Pipelines.Tests.csproj --no-restore --filter 'FullyQualifiedName~IUnitTestTests|FullyQualifiedName~IIntegrationTestTests'` (6 passed, 0 failed).
 
+### 2026-12-31: Configure MTP TRX reports independently of coverage
+**By:** Fenster
+**What:** For MTP test projects, pass `--report-trx` and `--report-trx-filename` after the `dotnet test` argument separator, with an explicit report path under the unit- or integration-test results directory. Keep VSTest `AddLoggers` behavior for non-MTP projects.
+**Why:** MTP reporting must work even when optional coverage reporting is not composed, and the explicit file path preserves the test component's output-directory convention.
+
+### 2026-12-31: Exercise both test-platform reporting paths
+**By:** Hockney
+**What:** The public target-execution harness includes MTP and VSTest fixture projects for both unit and integration targets. MTP target runs use a host without `IReportCoverage`; a separate integration host with `IReportCoverage` verifies the existing VSTest logger path.
+**Why:** This verifies MTP TRX options are emitted independently of coverage reporting while preserving the integration target's existing VSTest behavior when coverage is composed. The managed CLI shim validates platform-specific arguments without reflection or running fixture projects.
+
 ### 2026-12-31: Approve issue #316 MTP final review
 **By:** Keaton
 **What:** Approve the final issue #316 changes on `hotfix/3.3.1`.

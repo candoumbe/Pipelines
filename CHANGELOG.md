@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.2] / 2026-12-31
+### 🚨 Fixes
+- Generate TRX reports for Microsoft Testing Platform unit and integration tests using its native `--report-trx` and `--report-trx-filename` options instead of the unsupported VSTest `--logger` syntax. ([#318](https://github.com/candoumbe/pipelines/issues/318))
+- Fall back to unreleased notes when the requested release notes section is empty.
+
 ## [3.3.1] / 2026-12-31
 ### 🚨 Fixes
 - Fixed MTP unit and integration test targets to pass the full project file path to `dotnet test --project` instead of the project name. ([#316](https://github.com/candoumbe/pipelines/issues/316))
@@ -406,7 +411,8 @@ So now `{MutationTestDirectory}/[{framework}]` is now changed to `{MutationTestD
 ## [0.1.0] / 2022-10-23
 - Initial release
 
-[Unreleased]: https://github.com/candoumbe/Pipelines/compare/3.3.1...HEAD
+[Unreleased]: https://github.com/candoumbe/Pipelines/compare/3.3.2...HEAD
+[3.3.2]: https://github.com/candoumbe/Pipelines/compare/3.3.1...3.3.2
 [3.3.1]: https://github.com/candoumbe/Pipelines/compare/3.3.0...3.3.1
 [3.3.0]: https://github.com/candoumbe/Pipelines/compare/3.2.1...3.3.0
 [3.2.1]: https://github.com/candoumbe/Pipelines/compare/3.2.0...3.2.1

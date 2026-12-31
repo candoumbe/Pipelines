@@ -1,4 +1,6 @@
 <Solution>
   <Project Path="Mtp.UnitTests.csproj"/>
   <Project Path="Mtp.IntegrationTests.csproj"/>
+  <Project Path="VSTest.UnitTests.csproj"/>
+  <Project Path="VSTest.IntegrationTests.csproj"/>
 </Solution>

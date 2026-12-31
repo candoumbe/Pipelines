@@ -9,23 +9,23 @@ namespace Candoumbe.Pipelines.Tests;
 
 internal static class MtpTargetExecution
 {
-    private static readonly SemaphoreSlim TargetExecutionLock = new(1, 1);
+    private static readonly SemaphoreSlim s_targetExecutionLock = new(1, 1);
 
-    public static async Task<(int ExitCode, string Output)> RunAsync(string target)
+    public static async Task<(int ExitCode, string Output)> RunAsync(string target, bool useCoverageHost = false)
     {
-        await TargetExecutionLock.WaitAsync();
+        await s_targetExecutionLock.WaitAsync();
 
         try
         {
-            return await RunCoreAsync(target);
+            return await RunCoreAsync(target, useCoverageHost);
         }
         finally
         {
-            TargetExecutionLock.Release();
+            s_targetExecutionLock.Release();
         }
     }
 
-    private static async Task<(int ExitCode, string Output)> RunCoreAsync(string target)
+    private static async Task<(int ExitCode, string Output)> RunCoreAsync(string target, bool useCoverageHost)
     {
         string repositoryRoot = FindRepositoryRoot();
         string testAssemblyPath = typeof(IUnitTestTests).Assembly.Location;
@@ -68,6 +68,7 @@ internal static class MtpTargetExecution
         startInfo.ArgumentList.Add("--solution");
         startInfo.ArgumentList.Add(fixtureSolutionPath);
         startInfo.Environment["DOTNET_EXE"] = targetHostExecutablePath;
+        startInfo.Environment["CANDOUMBE_PIPELINES_TEST_WITH_COVERAGE_HOST"] = useCoverageHost ? "true" : "false";
 
         using Process process = Process.Start(startInfo)
             ?? throw new InvalidOperationException("Could not start the target host.");

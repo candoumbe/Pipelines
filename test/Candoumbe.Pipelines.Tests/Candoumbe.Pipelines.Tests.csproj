@@ -24,4 +24,8 @@
     <ProjectReference Include="../Candoumbe.Pipelines.Tests.TargetHost/Candoumbe.Pipelines.Tests.TargetHost.csproj"/>
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Fixtures/*.md" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+
 </Project>
