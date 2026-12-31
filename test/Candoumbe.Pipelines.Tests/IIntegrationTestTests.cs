@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using AwesomeAssertions;
 using Candoumbe.Pipelines.Components;
 using Fallout.Common.IO;
@@ -33,5 +34,17 @@ public class IIntegrationTestTests
 
         // Assert
         actual.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Given_MtpProject_When_RunningIntegrationTestsTarget_Then_PassesTheFullProjectPath()
+    {
+        // Act
+        (int ExitCode, string Output) result = await MtpTargetExecution.RunAsync("IntegrationTests");
+
+        // Assert
+        result.ExitCode.Should().Be(0, result.Output);
+        result.Output.Should().Contain("MTP_PROJECT_ACCEPTED:");
+        result.Output.Should().Contain("Mtp.IntegrationTests.csproj");
     }
 }
