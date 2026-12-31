@@ -50,7 +50,7 @@ public interface IUnitTest : ICompile, IHaveTests, IHaveCoverage
                                                                              (cs, project) =>
                                                                              {
                                                                                  cs = project.IsMicrosoftTestingPlatformEnabled()
-                                                                                     ? cs.SetProcessAdditionalArguments($"--project {project}")
+                                                                                     ? cs.SetProcessAdditionalArguments($"--project {project.Path}")
                                                                                      : cs.SetProjectFile(project);
 
                                                                                  return cs.CombineWith(project.GetTargetFrameworks(),

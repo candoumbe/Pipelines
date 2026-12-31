@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Candoumbe.Pipelines/Candoumbe.Pipelines.csproj"/>
+    <ProjectReference Include="../Candoumbe.Pipelines.Tests.TargetHost/Candoumbe.Pipelines.Tests.TargetHost.csproj"/>
   </ItemGroup>
 
 </Project>

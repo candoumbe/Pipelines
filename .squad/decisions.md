@@ -2,10 +2,35 @@
 
 ## Active Decisions
 
+### 2026-12-30T22:49:48Z: User directive
+**By:** Cyrille NDOUMBE (via Copilot)
+**What:** « Squad tu ne dois jamais faire apparaitre de coauteur dans les messages de commit »
+**Why:** User request — captured for team memory
+
 ### 2026-09-04: Align NuGet.Frameworks with .NET SDK 10
 **By:** McManus
 **What:** Pin `NuGet.Frameworks` centrally to `7.9.0`.
 **Why:** `Fallout.Common 10.3.49` brings `NuGet.Packaging 6.14.3` and `NuGet.Frameworks 6.14.3`, while SDK `10.0.400` evaluates `net10.0` through `NuGet.Frameworks 7.9.0.0`. Central transitive pinning keeps the build process on the SDK-compatible assembly without changing generated workflows or the launcher.
+
+### 2026-12-31: Pass project paths to MTP test runs
+**By:** Fenster
+**What:** For integration-test projects using Microsoft Testing Platform, pass `project.Path` as the value to `dotnet test --project`, matching the unit-test target. Keep the existing `SetProjectFile(project)` path for non-MTP projects.
+**Why:** Fallout's `Project.Path` is the project-file path exposed by the public API and the unit-test target already uses it. Passing the `Project` object instead formats as its name without a file extension, which `dotnet test --project` rejects. No tests or reflection into implementation details are needed for this targeted fix.
+
+### 2026-12-31: Exercise MTP arguments through public targets
+**By:** Hockney
+**What:** Cover both public `UnitTests` and `IntegrationTests` targets by running them against small MTP fixture projects. A managed local `dotnet` shim accepts only an existing absolute `.csproj` passed immediately after `--project`, and emits a marker verified by the tests; no reflection, internals, build, restore, or real test execution is used.
+**Why:** Checking `Project.Path` alone would not prove what the target passes to the CLI. Executing each public target verifies the emitted arguments and gives a safe, deterministic failure for the old behavior. Both tests passed with the fix and failed when temporarily run against the previous unit project-name behavior and integration project-file behavior. Final focused command: `dotnet test test/Candoumbe.Pipelines.Tests/Candoumbe.Pipelines.Tests.csproj --no-restore --filter 'FullyQualifiedName~IUnitTestTests|FullyQualifiedName~IIntegrationTestTests'` (6 passed, 0 failed).
+
+### 2026-12-31: Approve issue #316 MTP final review
+**By:** Keaton
+**What:** Approve the final issue #316 changes on `hotfix/3.3.1`.
+**Why:** Both MTP test targets pass `project.Path`, non-MTP still uses `SetProjectFile(project)`, and public target-execution tests validate absolute existing `.csproj` paths without reflection or `InternalsVisibleTo`. All six focused tests pass, `git diff --check` is clean, and the changes are limited to the fix and its regression coverage.
+
+### 2026-12-31: Reject issue #316 pending focused regression evidence
+**By:** Keaton
+**What:** Require focused public-API regression coverage for MTP project-path arguments in both unit and integration test targets, and verify non-MTP project-file behavior is preserved.
+**Why:** The existing 92 passing tests do not exercise either target's project-selection logic, so they do not guard this hotfix.
 
 ## Governance
 
