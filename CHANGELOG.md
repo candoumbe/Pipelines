@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### 🚨 Fixes
+- Fixed MTP unit and integration test targets to pass the full project file path to `dotnet test --project` instead of the project name. ([#316](https://github.com/candoumbe/pipelines/issues/316))
 
 ## [3.3.0] / 2026-12-30
 ### 🚀 New features
