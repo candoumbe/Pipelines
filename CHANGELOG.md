@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [3.3.2] / 2026-12-31
 ### 🚨 Fixes
 - Generate TRX reports for Microsoft Testing Platform unit and integration tests using its native `--report-trx` and `--report-trx-filename` options instead of the unsupported VSTest `--logger` syntax. ([#318](https://github.com/candoumbe/pipelines/issues/318))
 - Fall back to unreleased notes when the requested release notes section is empty.
