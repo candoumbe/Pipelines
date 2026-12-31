@@ -23,6 +23,7 @@
     <Project Path="src/Candoumbe.Pipelines/Candoumbe.Pipelines.csproj" />
   </Folder>
   <Folder Name="/test/">
+    <Project Path="test/Candoumbe.Pipelines.Tests.TargetHost/Candoumbe.Pipelines.Tests.TargetHost.csproj" />
     <Project Path="test/Candoumbe.Pipelines.Tests/Candoumbe.Pipelines.Tests.csproj" />
   </Folder>
   <Folder Name="/Éléments de solution/">

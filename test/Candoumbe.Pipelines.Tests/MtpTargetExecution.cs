@@ -37,15 +37,16 @@ internal static class MtpTargetExecution
             "Fixtures",
             "MtpTargets",
             "MtpTargets.slnx");
+        string targetHostOutputDirectory = Path.GetDirectoryName(targetHostAssemblyPath)
+            ?? throw new InvalidOperationException("Could not locate the target host assembly directory.");
         string targetHostExecutablePath = Path.Combine(
-            repositoryRoot,
-            "test",
-            "Candoumbe.Pipelines.Tests.TargetHost",
-            "bin",
-            new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name,
-            "net10.0",
+            targetHostOutputDirectory,
             $"{Path.GetFileNameWithoutExtension(targetHostAssemblyPath)}{(OperatingSystem.IsWindows() ? ".exe" : string.Empty)}");
-        string targetHostOutputDirectory = Path.GetDirectoryName(targetHostExecutablePath)!;
+
+        if (!File.Exists(targetHostExecutablePath))
+        {
+            throw new FileNotFoundException("Could not locate the target host executable.", targetHostExecutablePath);
+        }
 
         ProcessStartInfo startInfo = new("dotnet")
         {
